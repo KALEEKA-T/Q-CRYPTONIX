@@ -59,3 +59,52 @@ def run_eve_sweep(
             "repeats": repeats,
         })
     return pd.DataFrame(rows)
+
+
+def run_visual_input_comparison(
+    visual_digest: bytes,
+    n_bits: int = 256,
+    repeats: int = 5,
+    eve_probability: float = 0.0,
+    bit_flip_probability: float = 0.0,
+    phase_flip_probability: float = 0.0,
+) -> pd.DataFrame:
+    """Compare OS-only hybrid runs with runs receiving an optional visual digest.
+
+    Each run obtains fresh OS entropy. This is an exploratory comparison of
+    application behavior, not a controlled entropy-source test or proof that
+    visual input increases entropy/security.
+    """
+    if not isinstance(visual_digest, bytes) or not visual_digest:
+        raise ValueError("A non-empty visual digest is required.")
+    if not isinstance(repeats, int) or isinstance(repeats, bool) or not 2 <= repeats <= 30:
+        raise ValueError("repeats must be an integer between 2 and 30.")
+    if not isinstance(n_bits, int) or isinstance(n_bits, bool) or n_bits < 2:
+        raise ValueError("n_bits must be an integer of at least 2.")
+
+    rows = []
+    conditions = (
+        ("OS entropy only", None),
+        ("OS entropy + visual digest", visual_digest),
+    )
+    for condition, digest in conditions:
+        for trial in range(1, repeats + 1):
+            result = simulate_bb84(
+                n_bits=n_bits,
+                eve_probability=eve_probability,
+                bit_flip_probability=bit_flip_probability,
+                phase_flip_probability=phase_flip_probability,
+                randomness_mode="hybrid",
+                visual_entropy_digest=digest,
+            )
+            rows.append({
+                "condition": condition,
+                "trial": trial,
+                "signals": result.transmissions,
+                "sifted_bits": result.sifted_count,
+                "sample_qber": result.qber,
+                "simulator_qber": result.simulator_qber,
+                "candidate_key_bits": result.final_key_length,
+                "visual_input_used": result.visual_entropy_used,
+            })
+    return pd.DataFrame(rows)
