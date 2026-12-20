@@ -102,7 +102,7 @@ def simulate_bb84(
     phase_flip_probability: float = 0.0,
     seed: int | None = None,
     sample_fraction: float = 0.20,
-    randomness_mode: Literal["research", "secure"] = "research",
+    randomness_mode: Literal["research", "hybrid"] = "research",
     visual_entropy_digest: bytes | None = None,
 ) -> BB84Result:
     """Run BB84 in reproducible research mode or experimental hybrid mode.
@@ -125,10 +125,10 @@ def simulate_bb84(
         raise ValueError("sample_fraction must be greater than 0.")
     if not isinstance(n_bits, int) or isinstance(n_bits, bool) or n_bits < 2:
         raise ValueError("n_bits must be an integer of at least 2.")
-    if randomness_mode not in ("research", "secure"):
-        raise ValueError("randomness_mode must be 'research' or 'secure'.")
+    if randomness_mode not in ("research", "hybrid"):
+        raise ValueError("randomness_mode must be 'research' or 'hybrid'.")
     if randomness_mode == "research" and visual_entropy_digest is not None:
-        raise ValueError("Visual entropy is only accepted in secure mode.")
+        raise ValueError("Visual entropy is only accepted in hybrid mode.")
 
     if randomness_mode == "research":
         rng = np.random.default_rng(seed)
@@ -169,7 +169,7 @@ def simulate_bb84(
                 phase_flip_probability,
             )
         )
-    bob_seed = int(rng.integers(0, 2**31 - 1)) if randomness_mode == "secure" else aer_seed + 1
+    bob_seed = int(rng.integers(0, 2**31 - 1)) if randomness_mode == "hybrid" else aer_seed + 1
     bob_outcomes = _run_batch(AerSimulator(), bob_circuits, bob_seed)
 
     sift_indices = np.flatnonzero(alice_bases == bob_bases).tolist()
