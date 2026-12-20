@@ -1,35 +1,44 @@
 import pytest
 
 from bb84 import simulate_bb84
+from bb84.experiments import run_eve_sweep
 
 
 def test_reproducible_run():
-    first = simulate_bb84(n_bits=64, seed=1234)
-    second = simulate_bb84(n_bits=64, seed=1234)
-    assert first == second
+    assert simulate_bb84(n_bits=64, seed=1234) == simulate_bb84(n_bits=64, seed=1234)
 
 
-def test_sifted_keys_match_without_eve_or_noise():
-    result = simulate_bb84(n_bits=128, seed=7)
+def test_no_eve_ideal_channel_has_matching_candidate_keys():
+    result = simulate_bb84(n_bits=256, seed=7)
     assert result.sifted_count > 0
     assert result.alice_key == result.bob_key
     assert result.qber == 0.0
 
 
-def test_full_intercept_resend_creates_errors_statistically():
-    result = simulate_bb84(n_bits=1200, eve_probability=1.0, seed=42)
+def test_sample_is_removed_from_candidate_key():
+    result = simulate_bb84(n_bits=256, seed=19)
+    assert result.qber_sample_size > 0
+    assert result.final_key_length == result.sifted_count - result.qber_sample_size
+
+
+def test_full_intercept_resend_produces_elevated_errors_statistically():
+    result = simulate_bb84(n_bits=4096, eve_probability=1.0, seed=42)
     assert 0.12 <= result.qber <= 0.38
 
 
-@pytest.mark.parametrize(
-    "kwargs",
-    [
-        {"n_bits": 0},
-        {"eve_probability": 1.1},
-        {"bit_flip_probability": -0.1},
-        {"phase_flip_probability": 2.0},
-    ],
-)
+@pytest.mark.parametrize("kwargs", [
+    {"n_bits": 1},
+    {"eve_probability": 1.1},
+    {"bit_flip_probability": -0.1},
+    {"phase_flip_probability": 2.0},
+    {"sample_fraction": 0.0},
+])
 def test_invalid_parameters_are_rejected(kwargs):
     with pytest.raises(ValueError):
         simulate_bb84(**kwargs)
+
+
+def test_eve_sweep_shape():
+    frame = run_eve_sweep(n_bits=32, repeats=1, probabilities=(0.0, 1.0))
+    assert list(frame.columns) == ["eve_probability", "mean_qber", "min_qber", "max_qber", "repeats"]
+    assert len(frame) == 2
