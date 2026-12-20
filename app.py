@@ -1,7 +1,14 @@
 """Q-Cryptonix Streamlit multipage application entry point."""
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
+
 import streamlit as st
+from bb84.dashboard import registered_pages
 
 st.set_page_config(
     page_title="Q-CRYPTONIX | Quantum Security Research Lab",
@@ -10,15 +17,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-pages = [
-    st.Page("pages/0_Home.py", title="Home", icon="🏠", default=True),
-    st.Page("pages/1_BB84_Simulator.py", title="BB84 Simulator", icon="🔐"),
-    st.Page("pages/2_Visual_Entropy_Lab.py", title="Visual Entropy Lab", icon="🎞️"),
-    st.Page("pages/3_Eve_Attack_Lab.py", title="Eve Attack Lab", icon="🛡️"),
-    st.Page("pages/4_Statistical_Research.py", title="Statistical Research", icon="📊"),
-    st.Page("pages/5_Protocol_Methodology.py", title="Protocol & Methodology", icon="📘"),
-]
-
-# Hide Streamlit's native menu; the shared branded sidebar renders the single menu.
-navigation = st.navigation(pages, position="hidden")
+# A single custom branded menu is rendered by dashboard.apply_branding().
+navigation = st.navigation(registered_pages(), position="hidden")
 navigation.run()
