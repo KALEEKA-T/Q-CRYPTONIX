@@ -181,7 +181,10 @@ if st.button("Run Eve sweep (0%–100%)"):
 
 if "sweep" in st.session_state:
     frame = st.session_state["sweep"]
-    st.dataframe(frame, use_container_width=True, hide_index=True)
+    # Avoid Streamlit's Arrow-backed dataframe renderer on Python 3.14
+    # environments where the installed PyArrow binary may fail to initialise.
+    # A plain-text results table is robust and keeps all experiment values visible.
+    st.code(frame.to_string(index=False), language="text")
     fig, ax = plt.subplots()
     x_values = frame["eve_probability"] * 100
     ax.plot(x_values, frame["mean_qber"] * 100, marker="o", label="Mean sampled QBER")
