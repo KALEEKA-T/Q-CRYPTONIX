@@ -1,6 +1,7 @@
 """Interactive Streamlit dashboard for the Q-Cryptonix BB84 simulator."""
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -45,7 +46,7 @@ visual_digest = None
 visual_report = None
 try:
     if video_file is not None:
-        visual_digest, visual_report = analyse_video_upload(video_file.getvalue())
+        visual_digest, visual_report = analyse_video_upload(video_file.getvalue(), filename=video_file.name)
     else:
         payloads = [f.getvalue() for f in (image_frames or [])]
         if camera_frame is not None:
@@ -129,6 +130,12 @@ else:
         st.write("Bob:", result.bob_key or "(empty)")
         st.write("Candidate keys match:", result.alice_key == result.bob_key)
     st.json(result.to_dict())
+    st.download_button(
+        "Download simulation result (JSON)",
+        data=json.dumps(result.to_dict(), indent=2),
+        file_name="q-cryptonix-bb84-result.json",
+        mime="application/json",
+    )
 
 st.divider()
 st.markdown("### 3. Statistical eavesdropper experiment")
