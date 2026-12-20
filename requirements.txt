@@ -1,5 +1,7 @@
 qiskit>=2.0,<3.0
 qiskit-aer>=0.17,<0.18
 numpy>=1.26
+pandas>=2.0
 matplotlib>=3.8
+streamlit>=1.40
 pytest>=8.0
