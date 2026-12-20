@@ -1,29 +1,44 @@
 # Q-CRYPTONIX
-### BB84 Quantum Key Distribution & Eavesdropper-Detection Simulator
+### Hybrid Entropy-Assisted BB84 Quantum Key Distribution Research Lab
 
-Q-Cryptonix is an educational Python project that simulates the **BB84 quantum key distribution protocol** with Qiskit 2.x and Qiskit Aer. It demonstrates quantum-state preparation, basis reconciliation, intercept-resend eavesdropping, sampled Quantum Bit Error Rate (QBER), and simple Pauli-channel noise.
+Q-Cryptonix is an educational research platform that simulates the **BB84 quantum key distribution protocol** with Qiskit 2.x and Qiskit Aer. It now includes an experimental visual-entropy ingestion pipeline inspired by the general idea of using changing physical scenes as supplemental randomness input.
 
-> **Scope:** This is a software simulation for learning. It is not a physical quantum network, production QKD system, or security certification.
+> **Scope:** This is a software simulation for learning and research. It is not a physical QKD link, production key-generation system, certified random-number generator, or security certification.
 
 ## Features
 
 - Alice prepares random bits in the Z and X (Hadamard) bases.
 - Bob independently chooses measurement bases; mismatched positions are discarded.
 - Eve can intercept a configurable fraction of signals, measure in a random basis, and resend replacement states.
-- A random 20% sample of sifted positions is disclosed for QBER estimation and excluded from the candidate key.
+- A random sample of sifted positions is disclosed for QBER estimation and excluded from the candidate key.
 - Optional stochastic Pauli-X (bit-flip) and Pauli-Z (phase-flip) channel events.
-- Reproducible runs using a random seed.
-- Streamlit dashboard with experiment controls, metrics, key inspection, and an Eve-interception sweep.
-- Automated tests and GitHub Actions CI.
+- **Research randomness mode:** seeded NumPy generator for reproducible experiments.
+- **Experimental hybrid mode:** HMAC-SHA-256 counter stream keyed with operating-system entropy, with an optional digest of visual frames as supplemental input.
+- Visual input from a camera snapshot, uploaded image frames, or uploaded recorded video.
+- Visual-source diagnostics: processed frame count, duplicate-frame fraction, byte-frequency entropy and unique-byte fraction.
+- Repeated Eve-interception experiments with mean/min/max QBER and a variability band.
+- Streamlit dashboard, automated tests and GitHub Actions CI.
+
+## Visual entropy design
+
+The visual module normalizes image frames, hashes pixel data and inter-frame differences, and reports basic diagnostic statistics. It accepts:
+- a still frame captured with Streamlit's camera widget;
+- one or more uploaded image frames;
+- recorded footage (sampled up to 120 frames through OpenCV).
+
+The resulting SHA-256 digest is **supplemental input only**. The hybrid generator always obtains fresh key material from the operating system; visual footage cannot replace operating-system entropy. The displayed byte-frequency entropy is not a min-entropy estimate and must not be interpreted as a quantity of cryptographic entropy. Camera noise, compression, repeated frames, scene predictability and adversarially chosen footage can all reduce unpredictability.
+
+The custom HMAC counter stream is an experimental educational construction, **not an independently reviewed or certified DRBG**. It has not undergone entropy-source validation, cryptanalysis, state-compromise analysis or formal security evaluation. Do not use it to protect real data or generate production cryptographic keys. For real applications, use a vetted cryptographic library and a reviewed entropy/DRBG design.
 
 ## Architecture
 
-```text
+~~~text
 Q-CRYPTONIX/
 ├── app.py
 ├── src/bb84/
 │   ├── __init__.py
 │   ├── engine.py
+│   ├── entropy.py
 │   └── experiments.py
 ├── tests/test_engine.py
 ├── docs/technical-design.md
@@ -31,15 +46,15 @@ Q-CRYPTONIX/
 ├── .github/workflows/tests.yml
 ├── pyproject.toml
 └── requirements.txt
-```
+~~~
 
 ## Technology
 
-Python 3.11/3.12 · Qiskit 2.x · Qiskit Aer · NumPy · Pandas · Matplotlib · Streamlit · pytest
+Python 3.11/3.12 · Qiskit 2.x · Qiskit Aer · NumPy · Pandas · Matplotlib · Streamlit · Pillow · OpenCV · pytest
 
 ## Run locally (Windows PowerShell)
 
-```powershell
+~~~powershell
 git clone https://github.com/KALEEKA-T/Q-CRYPTONIX.git
 cd Q-CRYPTONIX
 py -3.11 -m venv .venv
@@ -47,39 +62,50 @@ py -3.11 -m venv .venv
 python -m pip install --upgrade pip
 pip install -e ".[dev,dashboard]"
 streamlit run app.py
-```
+~~~
 
 If PowerShell blocks activation, run:
-```powershell
+
+~~~powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .venv\Scripts\Activate.ps1
-```
+~~~
 
 Run the CLI demonstration and automated tests:
-```powershell
+
+~~~powershell
 python examples/run_first_simulation.py
 pytest
-```
+~~~
 
-## Expected observations
+## Experiments and expected observations
 
-- With ideal channels and no Eve, Alice's and Bob's remaining candidate keys match and sampled QBER is 0%.
-- With full random-basis intercept-resend, the expected QBER approaches 25% over sufficiently many sifted signals.
+- With ideal channels and no Eve in research mode, Alice's and Bob's remaining candidate keys match and sampled QBER is 0%.
+- With full random-basis intercept-resend, expected QBER approaches 25% over sufficiently many sifted signals.
 - For partial interception, the ideal expected contribution approaches approximately 25% × interception probability, before other channel noise.
 - Basis sifting retains roughly half of transmitted signals on average.
+- Compare research mode against experimental hybrid mode using the same BB84 settings. Research mode is repeatable for a fixed seed; hybrid mode is intentionally non-repeatable and always uses OS entropy.
+- Compare OS-only hybrid mode against hybrid mode with visual input. The visual digest changes the supplemental input, but this does not prove that the footage added a known number of entropy bits or increased security.
 
 ## QBER and security interpretation
 
 The simulator estimates QBER from a random sample of sifted bits and excludes the disclosed sample from the candidate key. The 11% Shor–Preskill figure is an **asymptotic reference under specific assumptions**, not a universal cutoff or a finite-key security proof. Sampling variation is significant for small experiments. QBER can arise from channel noise and does not uniquely identify Eve; a low QBER does not prove that no attacker is present.
 
-This implementation does not include authenticated classical communication, information reconciliation/error correction, privacy amplification, finite-key composable security proofs, detector side-channel analysis, photon-source imperfections, or a physical optical channel. The Pauli noise controls are illustrative stochastic events, not calibrated hardware noise.
+This implementation does not include authenticated classical communication, information reconciliation/error correction, privacy amplification, finite-key composable security proofs, detector side-channel analysis, photon-source imperfections, or a calibrated physical noise model. The candidate key displayed by the app is not a final secure key.
+
+## Research questions
+
+1. How do different random-input modes affect repeatability and observed BB84 statistics?
+2. How do visual frame count, duplicate-frame rate and scene changes affect diagnostic source metrics?
+3. How does sample size and repetition count affect confidence in estimated QBER?
+4. How do channel noise and intercept-resend disturbance interact in the observed QBER?
 
 ## References
 
 - Bennett and Brassard, *Quantum Cryptography: Public Key Distribution and Coin Tossing* (1984).
-- Qiskit Textbook, Quantum Key Distribution notebook (reference project listed in the internship handbook).
-- IBM Quantum documentation: quantum circuits, measurement and primitives.
 - Shor and Preskill, *Simple Proof of Security of the BB84 Quantum Key Distribution Protocol* (2000).
+- Qiskit documentation: quantum circuits, measurement and Aer simulation.
+- Cloudflare, LavaRand / randomness wall technical material (conceptual inspiration for visual entropy; not a claim of equivalent implementation).
 
 ## License
 
