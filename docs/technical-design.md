@@ -52,6 +52,10 @@ Compare:
 
 The comparison measures simulation behavior and reproducibility. It does not establish that visual footage adds a quantified amount of entropy or improves BB84 security.
 
+## Repeated visual-input comparison
+
+The dashboard can repeat hybrid-mode BB84 runs in two conditions: OS entropy only, and OS entropy plus a fixed digest derived from the selected visual input. Each run creates a fresh OS-entropy-seeded generator. The report records sample QBER, simulator-only QBER, sifted bits and candidate-key length per trial, and exports the raw trial table as CSV. Since the underlying OS entropy differs on every run and the visual digest is supplemental, this is an exploratory comparison of application outputs—not a controlled measurement of entropy contribution, min-entropy, or security improvement.
+
 ## Metrics
 
 - Transmissions: signals sent by Alice.
