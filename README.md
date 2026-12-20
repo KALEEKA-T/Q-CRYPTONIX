@@ -13,7 +13,7 @@ Q-Cryptonix is an educational research platform that simulates the **BB84 quantu
 - A random sample of sifted positions is disclosed for QBER estimation and excluded from the candidate key.
 - 95% Wilson confidence interval around the observed sample QBER.
 - Simulator-only full-sifted-key QBER diagnostic, clearly separated from protocol-visible measurements.
-- Repeated Eve sweeps with 95% confidence intervals for mean sample QBER and CSV export.
+- Repeated Eve sweeps with Student-t 95% confidence intervals for mean sample QBER and CSV export.
 - Optional stochastic Pauli-X (bit-flip) and Pauli-Z (phase-flip) channel events.
 - **Research randomness mode:** seeded NumPy generator for reproducible experiments.
 - **Experimental hybrid mode:** HMAC-SHA-256 counter stream keyed with operating-system entropy, with an optional digest of visual frames as supplemental input.
@@ -53,7 +53,7 @@ Q-CRYPTONIX/
 
 ## Technology
 
-Python 3.11/3.12 · Qiskit 2.x · Qiskit Aer · NumPy · Pandas · Matplotlib · Streamlit · Pillow · PyAV · pytest
+Python 3.11–3.14 · Qiskit 2.x · Qiskit Aer · NumPy · Pandas · Matplotlib · Streamlit · Pillow · PyAV · pytest
 
 ## Run locally (Windows PowerShell)
 
