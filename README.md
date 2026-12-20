@@ -11,6 +11,9 @@ Q-Cryptonix is an educational research platform that simulates the **BB84 quantu
 - Bob independently chooses measurement bases; mismatched positions are discarded.
 - Eve can intercept a configurable fraction of signals, measure in a random basis, and resend replacement states.
 - A random sample of sifted positions is disclosed for QBER estimation and excluded from the candidate key.
+- 95% Wilson confidence interval around the observed sample QBER.
+- Simulator-only full-sifted-key QBER diagnostic, clearly separated from protocol-visible measurements.
+- Repeated Eve sweeps with 95% confidence intervals for mean sample QBER and CSV export.
 - Optional stochastic Pauli-X (bit-flip) and Pauli-Z (phase-flip) channel events.
 - **Research randomness mode:** seeded NumPy generator for reproducible experiments.
 - **Experimental hybrid mode:** HMAC-SHA-256 counter stream keyed with operating-system entropy, with an optional digest of visual frames as supplemental input.
@@ -84,7 +87,9 @@ pytest
 - With full random-basis intercept-resend, expected QBER approaches 25% over sufficiently many sifted signals.
 - For partial interception, the ideal expected contribution approaches approximately 25% × interception probability, before other channel noise.
 - Basis sifting retains roughly half of transmitted signals on average.
-- Compare research mode against experimental hybrid mode using the same BB84 settings. Research mode is repeatable for a fixed seed; hybrid mode is intentionally non-repeatable and always uses OS entropy.
+- Compare research mode against experimental hybrid mode using the same BB84 settings.
+- The sample QBER is the protocol-facing estimate; the full-sifted QBER is an internal simulator diagnostic unavailable to real participants.
+- The sweep's 95% interval describes uncertainty in the mean across repeated trials; it is not a finite-key security proof. Research mode is repeatable for a fixed seed; hybrid mode is intentionally non-repeatable and always uses OS entropy.
 - Compare OS-only hybrid mode against hybrid mode with visual input. The visual digest changes the supplemental input, but this does not prove that the footage added a known number of entropy bits or increased security.
 
 ## QBER and security interpretation
