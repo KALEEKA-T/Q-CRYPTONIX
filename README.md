@@ -1,7 +1,7 @@
 # Q-CRYPTONIX
 ### Hybrid Entropy-Assisted BB84 Quantum Key Distribution Research Lab
 
-Q-Cryptonix is an educational research platform that simulates the **BB84 quantum key distribution protocol** with Qiskit 2.x and Qiskit Aer. It now includes an experimental visual-entropy ingestion pipeline inspired by the general idea of using changing physical scenes as supplemental randomness input.
+Q-Cryptonix is an educational research platform that simulates the **BB84 quantum key distribution protocol** with Qiskit 2.x and Qiskit Aer. Its Streamlit interface is organized into dedicated workspaces for protocol simulation, visual-input diagnostics, intercept-resend attack analysis, statistical experiments and methodology.
 
 > **Scope:** This is a software simulation for learning and research. It is not a physical QKD link, production key-generation system, certified random-number generator, or security certification.
 
@@ -37,8 +37,15 @@ The custom HMAC counter stream is an experimental educational construction, **no
 
 ~~~text
 Q-CRYPTONIX/
-├── app.py
+├── app.py                         # Research-lab landing page
+├── pages/
+│   ├── 1_BB84_Simulator.py
+│   ├── 2_Visual_Entropy_Lab.py
+│   ├── 3_Eve_Attack_Lab.py
+│   ├── 4_Statistical_Research.py
+│   └── 5_Protocol_Methodology.py
 ├── src/bb84/
+│   ├── dashboard.py                # Shared UI theme and branding
 │   ├── __init__.py
 │   ├── engine.py
 │   ├── entropy.py
@@ -50,6 +57,17 @@ Q-CRYPTONIX/
 ├── pyproject.toml
 └── requirements.txt
 ~~~
+
+## Application workspaces
+
+The Streamlit application uses native multipage navigation. Each module opens as its own focused page, while session state shares the processed visual digest and recent experiment results where appropriate:
+
+1. **Research overview** — entry point and module navigation.
+2. **BB84 simulator** — Alice/Bob/Eve controls, channel noise, QBER, confidence interval, candidate-key inspection and JSON export.
+3. **Visual entropy lab** — camera snapshot, image/video ingestion, source diagnostics and report export.
+4. **Eve attack lab** — focused intercept-resend scenario and disturbance chart.
+5. **Statistical research** — repeated Eve sweep, Student-t confidence intervals, visual-input comparison and CSV/JSON exports.
+6. **Protocol & methodology** — BB84 sequence, metric definitions, security assumptions and limitations.
 
 ## Technology
 
