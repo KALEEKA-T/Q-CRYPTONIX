@@ -4,70 +4,133 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-# The project uses a src/ layout. Streamlit Cloud runs app.py from the
-# repository root, so add src/ to Python's import path before importing bb84.
+# Streamlit Cloud runs app.py from the repository root; expose the src/ package.
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 import matplotlib.pyplot as plt
-import pandas as pd
 import streamlit as st
 
-from bb84 import simulate_bb84
+from bb84 import analyse_image_uploads, analyse_video_upload, simulate_bb84
 from bb84.experiments import run_eve_sweep
 
-st.set_page_config(page_title="Q-Cryptonix | BB84 Lab", page_icon="🔐", layout="wide")
+st.set_page_config(page_title="Q-Cryptonix | Hybrid Entropy QKD Lab", page_icon="🔐", layout="wide")
 st.title("🔐 Q-CRYPTONIX")
-st.subheader("BB84 Quantum Key Distribution & Eavesdropper Detection")
-st.caption("Educational simulation using Qiskit Aer • Not a real quantum network or security certification")
+st.subheader("Hybrid Entropy-Assisted BB84 Quantum Key Distribution")
+st.caption("BB84 + visual entropy research + eavesdropper analysis • Educational simulator, not production QKD")
 
+st.markdown("### 1. Visual entropy laboratory")
+st.write(
+    "Provide a live camera snapshot, multiple image frames, or recorded video. "
+    "Visual data is supplemental input; operating-system entropy remains mandatory."
+)
+left, right = st.columns(2)
+with left:
+    camera_frame = st.camera_input("Capture a lava-lamp / moving-scene frame")
+    image_frames = st.file_uploader(
+        "Or upload image frames",
+        type=["png", "jpg", "jpeg", "bmp"],
+        accept_multiple_files=True,
+        key="visual_images",
+    )
+with right:
+    video_file = st.file_uploader(
+        "Or upload recorded footage",
+        type=["mp4", "mov", "avi", "mkv"],
+        accept_multiple_files=False,
+        key="visual_video",
+    )
+    st.caption("Video processing samples up to 120 frames. Camera input is a snapshot, not continuous capture.")
+
+visual_digest = None
+visual_report = None
+try:
+    if video_file is not None:
+        visual_digest, visual_report = analyse_video_upload(video_file.getvalue())
+    else:
+        payloads = [f.getvalue() for f in (image_frames or [])]
+        if camera_frame is not None:
+            payloads.append(camera_frame.getvalue())
+        if payloads:
+            visual_digest, visual_report = analyse_image_uploads(payloads)
+except Exception as exc:
+    st.error(f"Could not process visual input: {exc}")
+
+if visual_report is not None:
+    st.success(
+        f"Processed {visual_report.frames_processed} frame(s); "
+        f"{visual_report.bytes_processed:,} normalized pixel bytes."
+    )
+    st.json(visual_report.to_dict())
+    st.caption("The digest is an input to the hybrid RNG, not proof that the footage contains a known amount of entropy.")
+else:
+    st.info("No visual source loaded. Secure mode will still use operating-system randomness.")
+
+st.divider()
+st.markdown("### 2. BB84 experiment controls")
 with st.sidebar:
     st.header("Experiment controls")
-    n_bits = st.select_slider("Signals sent", options=[128, 256, 512, 1024], value=256)
+    n_bits = st.select_slider("Signals sent", options=[128, 256, 512, 1024, 2048], value=1024)
     eve = st.slider("Eve interception probability", 0.0, 1.0, 0.0, 0.05)
     bit_noise = st.slider("Bit-flip channel probability", 0.0, 0.20, 0.0, 0.01)
     phase_noise = st.slider("Phase-flip channel probability", 0.0, 0.20, 0.0, 0.01)
-    seed = st.number_input("Random seed", min_value=0, max_value=999999, value=2026)
+    randomness_mode = st.radio(
+        "Randomness mode",
+        ["research", "secure"],
+        format_func=lambda value: "Reproducible research (seeded)" if value == "research" else "OS CSPRNG + optional visual input",
+    )
+    seed = st.number_input("Research seed", min_value=0, max_value=999999, value=2026)
     run = st.button("Run BB84 simulation", type="primary", use_container_width=True)
 
 if run:
-    with st.spinner("Preparing and measuring quantum circuits with Qiskit Aer..."):
+    if randomness_mode == "research" and visual_digest is not None:
+        st.warning("Visual input is ignored in reproducible research mode. Select secure mode to mix it as supplemental input.")
+    with st.spinner("Preparing and measuring BB84 quantum circuits with Qiskit Aer..."):
         result = simulate_bb84(
-            n_bits=n_bits, eve_probability=eve,
+            n_bits=n_bits,
+            eve_probability=eve,
             bit_flip_probability=bit_noise,
-            phase_flip_probability=phase_noise, seed=int(seed)
+            phase_flip_probability=phase_noise,
+            seed=int(seed) if randomness_mode == "research" else None,
+            randomness_mode=randomness_mode,
+            visual_entropy_digest=visual_digest if randomness_mode == "secure" else None,
         )
     st.session_state["result"] = result
 
 result = st.session_state.get("result")
 if result is None:
-    st.info("Choose experiment settings in the sidebar and click **Run BB84 simulation**.")
+    st.info("Choose experiment settings and click **Run BB84 simulation**.")
 else:
     a, b, c, d = st.columns(4)
     a.metric("Signals transmitted", result.transmissions)
     b.metric("Sifted bits", result.sifted_count)
     c.metric("Sample QBER", f"{result.qber:.1%}")
-    d.metric("Final key bits", result.final_key_length)
+    d.metric("Final candidate bits", result.final_key_length)
     st.markdown("### Security indicator")
     if result.qber >= 0.11:
         st.error(result.security_status)
     else:
         st.warning(result.security_status)
     st.caption(
+        f"Randomness mode: {result.randomness_mode} | "
+        f"Visual input mixed: {'yes' if result.visual_entropy_used else 'no'}"
+    )
+    st.caption(
         f"QBER estimated from {result.qber_sample_size} disclosed sample bits. "
         "The sample is excluded from the displayed candidate key."
     )
     with st.expander("Inspect candidate keys (educational only)"):
         st.write("Alice:", result.alice_key or "(empty)")
-        st.write("Bob:  ", result.bob_key or "(empty)")
+        st.write("Bob:", result.bob_key or "(empty)")
         st.write("Candidate keys match:", result.alice_key == result.bob_key)
     st.json(result.to_dict())
 
 st.divider()
-st.markdown("### Eve interception experiment")
-st.write("Sweep the interception probability and observe how the sampled QBER changes.")
+st.markdown("### 3. Statistical eavesdropper experiment")
+st.write("Compare sampled QBER across Eve interception probabilities using repeated reproducible research runs.")
+sweep_repeats = st.slider("Repetitions per interception level", 3, 30, 20, 1)
 if st.button("Run Eve sweep (0%–100%)"):
     with st.spinner("Running repeated BB84 experiments..."):
-        frame = run_eve_sweep(n_bits=min(n_bits, 512), repeats=3, seed=int(seed))
+        frame = run_eve_sweep(n_bits=min(max(n_bits, 1024), 2048), repeats=sweep_repeats, seed=int(seed))
     st.session_state["sweep"] = frame
 
 if "sweep" in st.session_state:
@@ -75,9 +138,16 @@ if "sweep" in st.session_state:
     st.dataframe(frame, use_container_width=True, hide_index=True)
     fig, ax = plt.subplots()
     ax.plot(frame["eve_probability"] * 100, frame["mean_qber"] * 100, marker="o", label="Mean sampled QBER")
+    ax.fill_between(
+        frame["eve_probability"] * 100,
+        frame["min_qber"] * 100,
+        frame["max_qber"] * 100,
+        alpha=0.18,
+        label="Observed min–max",
+    )
     ax.axhline(11, linestyle="--", label="11% asymptotic reference")
     ax.axhline(25, linestyle=":", label="25% ideal full intercept-resend expectation")
-    ax.set(xlabel="Eve interception (%)", ylabel="Mean sampled QBER (%)", title="QBER vs. Eve interception")
+    ax.set(xlabel="Eve interception (%)", ylabel="Sampled QBER (%)", title="QBER vs. Eve interception")
     ax.grid(alpha=0.25)
     ax.legend()
     st.pyplot(fig)
@@ -85,12 +155,14 @@ if "sweep" in st.session_state:
 
 st.divider()
 st.markdown("""
-**How to interpret this lab**
-1. Alice randomly prepares bits in the Z or X basis.
+### 4. How to interpret this research lab
+1. Alice prepares random bits in the Z or X basis.
 2. Eve may intercept a signal, measure in a random basis and resend a new state.
 3. Bob measures in a randomly selected basis.
 4. Alice and Bob retain only matching-basis positions (basis sifting).
-5. A random sample is disclosed to estimate QBER; those sample bits are excluded from the candidate key.
+5. A random sample is disclosed to estimate QBER; sample bits are excluded from the candidate key.
 
-**Important:** 11% is an asymptotic reference under specific assumptions, not a universal security guarantee. A low sampled QBER does not prove the absence of an attacker. This project does not implement authenticated classical communication, finite-key proofs, error correction, privacy amplification or physical quantum hardware.
+**Randomness research note:** Research mode uses a seeded NumPy generator for reproducibility. Secure mode uses an educational HMAC-SHA-256 counter stream keyed from operating-system entropy and optionally mixes a digest of visual frames. The visual input is supplemental and receives no assumed entropy credit. This custom generator is not independently validated or certified as a DRBG; use a vetted cryptographic library and reviewed entropy design for real security applications.
+
+**Security note:** 11% is an asymptotic reference under specific assumptions, not a universal security guarantee. A low sampled QBER does not prove the absence of an attacker. This project does not implement authenticated classical communication, finite-key proofs, error correction, privacy amplification or physical quantum hardware.
 """)
