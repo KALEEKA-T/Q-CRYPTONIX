@@ -1,5 +1,4 @@
 """Run a reproducible first Q-Cryptonix BB84 experiment."""
-
 from bb84 import simulate_bb84
 
 
@@ -14,10 +13,12 @@ def main() -> None:
     print("Q-CRYPTONIX | BB84 demonstration")
     print(f"Signals sent:       {result.transmissions}")
     print(f"Sifted bits:        {result.sifted_count}")
+    print(f"QBER sample size:   {result.qber_sample_size}")
     print(f"Detected errors:    {result.detected_errors}")
-    print(f"Measured QBER:      {result.qber:.2%}")
+    print(f"Sample QBER:        {result.qber:.2%}")
+    print(f"Candidate key bits: {result.final_key_length}")
     print(f"Security indicator: {result.security_status}")
-    print("\nThis is a simulator result, not a real QKD security certification.")
+    print("\nEducational simulation only — not a real QKD security certification.")
 
 
 if __name__ == "__main__":
