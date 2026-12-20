@@ -1,0 +1,4 @@
+experiment,eve_interception_probability,bit_flip_probability,phase_flip_probability,signals_transmitted,sifted_bits,sample_size,sample_qber_percent,wilson_95_low_percent,wilson_95_high_percent,simulator_only_full_qber_percent,candidate_bits,randomness_mode,seed,visual_input_mixed
+ideal_baseline,0.00,0.00,0.00,512,255,51,0.00,0.00,7.00,0.00,204,research_seeded,2026,false
+combined_channel_noise,0.00,0.10,0.10,512,255,51,5.88,2.02,15.92,8.24,204,research_seeded,2026,false
+full_intercept_resend,1.00,0.00,0.00,512,255,51,29.41,18.71,43.00,27.06,204,research_seeded,2026,false
