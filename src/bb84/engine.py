@@ -1,8 +1,7 @@
-"""BB84 protocol simulation using Qiskit Aer.
+"""Vectorized BB84 protocol simulation using Qiskit Aer.
 
-Educational model: individual qubits are prepared and measured with Qiskit Aer.
-The simulator models random-basis intercept/resend and stochastic Pauli X/Z
-channel events. It is not a physical QKD implementation or security proof.
+This educational model executes batches of single-qubit circuits through Aer.
+It is not a physical QKD implementation or a security proof.
 """
 from __future__ import annotations
 
@@ -18,12 +17,7 @@ Basis = Literal["Z", "X"]
 
 @dataclass(frozen=True)
 class BB84Result:
-    """One BB84 run. QBER is estimated from a disclosed sample.
-
-    The disclosed sample is excluded from alice_key and bob_key. This models
-    the educational outline of parameter estimation; it is not finite-key
-    security analysis or authenticated key reconciliation.
-    """
+    """One BB84 run; QBER is estimated from a disclosed sample excluded from the key."""
     transmissions: int
     sifted_count: int
     qber_sample_size: int
@@ -44,26 +38,20 @@ class BB84Result:
         return asdict(self) | {"final_key_length": self.final_key_length}
 
 
-def _prepare(circuit: QuantumCircuit, bit: int, basis: Basis) -> None:
-    if bit not in (0, 1):
-        raise ValueError("A BB84 bit must be 0 or 1.")
-    if bit:
-        circuit.x(0)
-    if basis == "X":
-        circuit.h(0)
-
-
-def _aer_measure(
+def _measurement_circuit(
     bit: int,
     preparation_basis: Basis,
     measurement_basis: Basis,
     rng: np.random.Generator,
-    bit_flip_probability: float,
-    phase_flip_probability: float,
-    simulator: AerSimulator,
-) -> int:
+    bit_flip_probability: float = 0.0,
+    phase_flip_probability: float = 0.0,
+) -> QuantumCircuit:
+    """Build one prepare/channel/measure circuit."""
     circuit = QuantumCircuit(1, 1)
-    _prepare(circuit, bit, preparation_basis)
+    if bit:
+        circuit.x(0)
+    if preparation_basis == "X":
+        circuit.h(0)
     if rng.random() < bit_flip_probability:
         circuit.x(0)
     if rng.random() < phase_flip_probability:
@@ -71,8 +59,19 @@ def _aer_measure(
     if measurement_basis == "X":
         circuit.h(0)
     circuit.measure(0, 0)
-    counts = simulator.run(circuit, shots=1).result().get_counts()
-    return int(next(iter(counts)))
+    return circuit
+
+
+def _run_batch(
+    simulator: AerSimulator,
+    circuits: list[QuantumCircuit],
+    seed: int,
+) -> list[int]:
+    """Execute a list of one-shot circuits in one Aer job."""
+    if not circuits:
+        return []
+    result = simulator.run(circuits, shots=1, seed_simulator=seed).result()
+    return [int(next(iter(result.get_counts(i)))) for i in range(len(circuits))]
 
 
 def simulate_bb84(
@@ -83,7 +82,7 @@ def simulate_bb84(
     seed: int | None = None,
     sample_fraction: float = 0.20,
 ) -> BB84Result:
-    """Run BB84 and estimate QBER from a random sample of sifted positions."""
+    """Run BB84 with optional intercept-resend and sample-based QBER estimation."""
     probabilities = {
         "eve_probability": eve_probability,
         "bit_flip_probability": bit_flip_probability,
@@ -103,30 +102,44 @@ def simulate_bb84(
     alice_bits = rng.integers(0, 2, size=n_bits)
     alice_bases = rng.choice(["Z", "X"], size=n_bits)
     bob_bases = rng.choice(["Z", "X"], size=n_bits)
-    alice_sifted: list[int] = []
-    bob_sifted: list[int] = []
+    intercepted = rng.random(n_bits) < eve_probability
+    eve_bases = rng.choice(["Z", "X"], size=n_bits)
 
+    eve_indices = np.flatnonzero(intercepted).tolist()
+    eve_circuits = [
+        _measurement_circuit(
+            int(alice_bits[i]), str(alice_bases[i]), str(eve_bases[i]), rng
+        )
+        for i in eve_indices
+    ]
+    eve_outcomes = _run_batch(simulator, eve_circuits, seed or 0)
+    eve_results = dict(zip(eve_indices, eve_outcomes))
+
+    bob_circuits = []
     for i in range(n_bits):
-        bit = int(alice_bits[i])
-        alice_basis: Basis = str(alice_bases[i])  # type: ignore[assignment]
-        bob_basis: Basis = str(bob_bases[i])  # type: ignore[assignment]
-        if rng.random() < eve_probability:
-            eve_basis: Basis = str(rng.choice(["Z", "X"]))  # type: ignore[assignment]
-            eve_bit = _aer_measure(bit, alice_basis, eve_basis, rng, 0.0, 0.0, simulator)
-            bob_bit = _aer_measure(
-                eve_bit, eve_basis, bob_basis, rng,
-                bit_flip_probability, phase_flip_probability, simulator
-            )
+        if intercepted[i]:
+            prepared_bit = eve_results[i]
+            prepared_basis = str(eve_bases[i])
         else:
-            bob_bit = _aer_measure(
-                bit, alice_basis, bob_basis, rng,
-                bit_flip_probability, phase_flip_probability, simulator
+            prepared_bit = int(alice_bits[i])
+            prepared_basis = str(alice_bases[i])
+        bob_circuits.append(
+            _measurement_circuit(
+                prepared_bit,
+                prepared_basis,  # type: ignore[arg-type]
+                str(bob_bases[i]),  # type: ignore[arg-type]
+                rng,
+                bit_flip_probability,
+                phase_flip_probability,
             )
-        if alice_basis == bob_basis:
-            alice_sifted.append(bit)
-            bob_sifted.append(bob_bit)
+        )
+    bob_outcomes = _run_batch(simulator, bob_circuits, (seed or 0) + 1)
 
-    sifted_count = len(alice_sifted)
+    sift_indices = np.flatnonzero(alice_bases == bob_bases).tolist()
+    alice_sifted = [int(alice_bits[i]) for i in sift_indices]
+    bob_sifted = [bob_outcomes[i] for i in sift_indices]
+    sifted_count = len(sift_indices)
+
     if sifted_count < 2:
         return BB84Result(
             n_bits, sifted_count, sifted_count, "", "", 0.0,
@@ -134,8 +147,13 @@ def simulate_bb84(
             0, "INSUFFICIENT DATA — RUN MORE SIGNALS"
         )
 
-    sample_size = min(sifted_count - 1, max(1, int(round(sifted_count * sample_fraction))))
-    sample_indices = set(rng.choice(sifted_count, size=sample_size, replace=False).tolist())
+    sample_size = min(
+        sifted_count - 1,
+        max(1, int(round(sifted_count * sample_fraction))),
+    )
+    sample_indices = set(
+        rng.choice(sifted_count, size=sample_size, replace=False).tolist()
+    )
     sample_errors = sum(
         alice_sifted[i] != bob_sifted[i] for i in sample_indices
     )
