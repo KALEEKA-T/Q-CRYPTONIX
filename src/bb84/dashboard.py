@@ -38,13 +38,6 @@ def apply_branding(active: str) -> None:
     )
     with st.sidebar:
         st.markdown("## 🔐 Q-CRYPTONIX")
-        st.page_link("pages/0_Home.py", label="← Home", icon="🏠", use_container_width=True)
-        st.markdown("**Workspaces**")
-        st.page_link("pages/1_BB84_Simulator.py", label="BB84 Simulator", icon="🔐")
-        st.page_link("pages/2_Visual_Entropy_Lab.py", label="Visual Entropy Lab", icon="🎞️")
-        st.page_link("pages/3_Eve_Attack_Lab.py", label="Eve Attack Lab", icon="🛡️")
-        st.page_link("pages/4_Statistical_Research.py", label="Statistical Research", icon="📊")
-        st.page_link("pages/5_Protocol_Methodology.py", label="Protocol & Methodology", icon="📘")
         st.caption("QUANTUM SECURITY RESEARCH LAB")
         st.divider()
         st.markdown(f"**Current workspace**  \n{active}")
@@ -55,6 +48,7 @@ def apply_branding(active: str) -> None:
 
 
 def page_header(eyebrow: str, title: str, description: str) -> None:
+    st.page_link("pages/0_Home.py", label="← Back to research overview", icon="🏠")
     st.markdown(f'<div class="qc-eyebrow">{eyebrow}</div>', unsafe_allow_html=True)
     st.title(title)
     st.markdown(description)
