@@ -1,0 +1,37 @@
+name: Fetch and commit lava-lamp benchmark clips
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fetch-lava-dataset.yml"
+      - "datasets/lava_lamp/download_dataset.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download licensed Wikimedia Commons clips
+        run: python datasets/lava_lamp/download_dataset.py
+
+      - name: Commit benchmark media
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datasets/lava_lamp/raw datasets/lava_lamp/checksums.sha256
+          if git diff --cached --quiet; then
+            echo "No dataset changes to commit."
+          else
+            git commit -m "Add attributed lava-lamp benchmark video files"
+            git push origin HEAD:main
+          fi
