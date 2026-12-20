@@ -11,8 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 import matplotlib.pyplot as plt
 import streamlit as st
 
-from bb84 import analyse_image_uploads, analyse_video_upload, simulate_bb84
-from bb84.experiments import run_eve_sweep
+from bb84 import analyse_image_uploads, analyse_video_upload
 
 st.set_page_config(page_title="Q-Cryptonix | Hybrid Entropy QKD Lab", page_icon="🔐", layout="wide")
 st.title("🔐 Q-CRYPTONIX")
@@ -64,7 +63,7 @@ if visual_report is not None:
     st.json(visual_report.to_dict())
     st.caption("The digest is an input to the hybrid RNG, not proof that the footage contains a known amount of entropy.")
 else:
-    st.info("No visual source loaded. Secure mode will still use operating-system randomness.")
+    st.info("No visual source loaded. Hybrid mode still uses operating-system randomness.")
 
 st.divider()
 st.markdown("### 2. BB84 experiment controls")
@@ -85,6 +84,8 @@ with st.sidebar:
 if run:
     if randomness_mode == "research" and visual_digest is not None:
         st.warning("Visual input is ignored in reproducible research mode. Select hybrid mode to mix it as supplemental input.")
+    from bb84.engine import simulate_bb84
+
     with st.spinner("Preparing and measuring BB84 quantum circuits with Qiskit Aer..."):
         result = simulate_bb84(
             n_bits=n_bits,
@@ -145,6 +146,8 @@ st.write(
 )
 sweep_repeats = st.slider("Repetitions per interception level", 3, 30, 20, 1)
 if st.button("Run Eve sweep (0%–100%)"):
+    from bb84.experiments import run_eve_sweep
+
     with st.spinner("Running repeated BB84 experiments..."):
         frame = run_eve_sweep(
             n_bits=min(max(n_bits, 1024), 2048),
