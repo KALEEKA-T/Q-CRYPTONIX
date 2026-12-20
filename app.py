@@ -21,5 +21,5 @@ pages = [
 
 # Register every page explicitly. This avoids runtime PageNotFound errors
 # when navigating from Streamlit Community Cloud.
-navigation = st.navigation(pages, position="hidden")
+navigation = st.navigation(pages, position="sidebar")
 navigation.run()
