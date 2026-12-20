@@ -115,8 +115,14 @@ else:
         f"Visual input mixed: {'yes' if result.visual_entropy_used else 'no'}"
     )
     st.caption(
-        f"QBER estimated from {result.qber_sample_size} disclosed sample bits. "
-        "The sample is excluded from the displayed candidate key."
+        f"Sample QBER: {result.qber:.2%} | 95% Wilson interval: "
+        f"{result.qber_ci_low:.2%}–{result.qber_ci_high:.2%} "
+        f"({result.qber_sample_size} disclosed bits). The sample is excluded from the candidate key."
+    )
+    st.metric("Simulator-only full sifted QBER", f"{result.simulator_qber:.2%}")
+    st.caption(
+        "Simulator-only ground truth uses all sifted bits internally. A real QKD protocol "
+        "must not disclose all sifted bits to calculate this value."
     )
     with st.expander("Inspect candidate keys (educational only)"):
         st.write("Alice:", result.alice_key or "(empty)")
@@ -126,24 +132,41 @@ else:
 
 st.divider()
 st.markdown("### 3. Statistical eavesdropper experiment")
-st.write("Compare sampled QBER across Eve interception probabilities using repeated reproducible research runs.")
+st.write(
+    "Compare repeated trials across Eve interception probabilities. The shaded band is a "
+    "95% confidence interval for the mean sampled QBER; the simulator-only curve is diagnostic."
+)
 sweep_repeats = st.slider("Repetitions per interception level", 3, 30, 20, 1)
 if st.button("Run Eve sweep (0%–100%)"):
     with st.spinner("Running repeated BB84 experiments..."):
-        frame = run_eve_sweep(n_bits=min(max(n_bits, 1024), 2048), repeats=sweep_repeats, seed=int(seed))
+        frame = run_eve_sweep(
+            n_bits=min(max(n_bits, 1024), 2048),
+            repeats=sweep_repeats,
+            seed=int(seed),
+            bit_flip_probability=bit_noise,
+            phase_flip_probability=phase_noise,
+        )
     st.session_state["sweep"] = frame
 
 if "sweep" in st.session_state:
     frame = st.session_state["sweep"]
     st.dataframe(frame, use_container_width=True, hide_index=True)
     fig, ax = plt.subplots()
-    ax.plot(frame["eve_probability"] * 100, frame["mean_qber"] * 100, marker="o", label="Mean sampled QBER")
+    x_values = frame["eve_probability"] * 100
+    ax.plot(x_values, frame["mean_qber"] * 100, marker="o", label="Mean sampled QBER")
     ax.fill_between(
-        frame["eve_probability"] * 100,
-        frame["min_qber"] * 100,
-        frame["max_qber"] * 100,
+        x_values,
+        frame["ci95_low"] * 100,
+        frame["ci95_high"] * 100,
         alpha=0.18,
-        label="Observed min–max",
+        label="95% CI for mean sampled QBER",
+    )
+    ax.plot(
+        x_values,
+        frame["mean_simulator_qber"] * 100,
+        marker="s",
+        linestyle=":",
+        label="Mean simulator-only QBER",
     )
     ax.axhline(11, linestyle="--", label="11% asymptotic reference")
     ax.axhline(25, linestyle=":", label="25% ideal full intercept-resend expectation")
@@ -152,6 +175,12 @@ if "sweep" in st.session_state:
     ax.legend()
     st.pyplot(fig)
     plt.close(fig)
+    st.download_button(
+        "Download experiment results (CSV)",
+        data=frame.to_csv(index=False).encode("utf-8"),
+        file_name="q-cryptonix-eve-sweep.csv",
+        mime="text/csv",
+    )
 
 st.divider()
 st.markdown("""
@@ -163,6 +192,8 @@ st.markdown("""
 5. A random sample is disclosed to estimate QBER; sample bits are excluded from the candidate key.
 
 **Randomness research note:** Research mode uses a seeded NumPy generator for reproducibility. Experimental hybrid mode uses an HMAC-SHA-256 counter stream keyed from operating-system entropy and optionally mixes a digest of visual frames. The visual input is supplemental and receives no assumed entropy credit. This custom generator is not independently validated or certified as a DRBG; use a vetted cryptographic library and reviewed entropy design for real security applications.
+
+**QBER measurement note:** Sample QBER and its 95% Wilson interval are the protocol-facing estimate. The simulator-only full sifted QBER is an internal diagnostic made possible because the simulator knows both parties' bits; a real QKD system cannot obtain it without revealing the key material.
 
 **Security note:** 11% is an asymptotic reference under specific assumptions, not a universal security guarantee. A low sampled QBER does not prove the absence of an attacker. This project does not implement authenticated classical communication, finite-key proofs, error correction, privacy amplification or physical quantum hardware.
 """)
