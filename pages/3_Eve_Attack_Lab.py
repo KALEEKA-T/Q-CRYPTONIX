@@ -7,7 +7,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import matplotlib.pyplot as plt
 import streamlit as st
-from bb84.dashboard import apply_branding, page_header
+from bb84.dashboard import PAGES, apply_branding, page_header
 
 apply_branding("Eve attack lab")
 page_header(
@@ -15,7 +15,6 @@ page_header(
     "Eavesdropper attack laboratory",
     "Understand how an interception attempt can disturb a quantum key exchange—and how the disturbance can be detected.",
 )
-st.page_link("pages/0_Home.py", label="← Back to project overview")
 
 st.markdown("## First, understand the story")
 st.markdown("""
@@ -119,4 +118,4 @@ The **11% value is an educational asymptotic reference**, not a universal securi
 guarantee. Real QKD also requires authenticated classical communication, error
 correction, privacy amplification, finite-key analysis and a defined threat model.
 """)
-st.page_link("pages/4_Statistical_Research.py", label="Next: explore repeated experiments →")
+st.page_link(PAGES["research"], label="Next: explore repeated experiments →")
