@@ -56,8 +56,13 @@ def analyse_image_uploads(image_payloads: Iterable[bytes], source_label: str = "
     return _analyse_frames(frames, source_label)
 
 
-def analyse_video_upload(payload: bytes, max_frames: int = 120) -> tuple[bytes, VisualEntropyReport]:
+def analyse_video_upload(
+    payload: bytes,
+    max_frames: int = 120,
+    filename: str = "upload.mp4",
+) -> tuple[bytes, VisualEntropyReport]:
     """Sample frames from an uploaded video using optional OpenCV support."""
+
     try:
         import cv2
     except ImportError as exc:
@@ -66,7 +71,9 @@ def analyse_video_upload(payload: bytes, max_frames: int = 120) -> tuple[bytes, 
     import tempfile
     from pathlib import Path
 
-    suffix = ".mp4"
+    suffix = Path(filename).suffix.lower()
+    if suffix not in {".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v"}:
+        suffix = ".mp4"
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as handle:
         handle.write(payload)
         video_path = Path(handle.name)
