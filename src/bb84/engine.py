@@ -5,6 +5,7 @@ It is not a physical QKD implementation or a security proof.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass
 from typing import Literal
 
@@ -19,13 +20,17 @@ Basis = Literal["Z", "X"]
 
 @dataclass(frozen=True)
 class BB84Result:
-    """One BB84 run; QBER is estimated from a disclosed sample excluded from the key."""
+    """One BB84 run; disclosed sample is excluded from the candidate key."""
+
     transmissions: int
     sifted_count: int
     qber_sample_size: int
     alice_key: str
     bob_key: str
     qber: float
+    qber_ci_low: float
+    qber_ci_high: float
+    simulator_qber: float
     eve_probability: float
     bit_flip_probability: float
     phase_flip_probability: float
@@ -40,6 +45,22 @@ class BB84Result:
 
     def to_dict(self) -> dict:
         return asdict(self) | {"final_key_length": self.final_key_length}
+
+
+def _wilson_interval(errors: int, trials: int, z: float = 1.96) -> tuple[float, float]:
+    """Return a 95% Wilson score interval for a binomial error proportion."""
+    if trials <= 0:
+        return 0.0, 1.0
+    p_hat = errors / trials
+    z2 = z * z
+    denominator = 1.0 + z2 / trials
+    centre = (p_hat + z2 / (2 * trials)) / denominator
+    margin = (
+        z
+        * math.sqrt((p_hat * (1 - p_hat) / trials) + z2 / (4 * trials * trials))
+        / denominator
+    )
+    return max(0.0, centre - margin), min(1.0, centre + margin)
 
 
 def _measurement_circuit(
@@ -66,11 +87,7 @@ def _measurement_circuit(
     return circuit
 
 
-def _run_batch(
-    simulator: AerSimulator,
-    circuits: list[QuantumCircuit],
-    seed: int,
-) -> list[int]:
+def _run_batch(simulator: AerSimulator, circuits: list[QuantumCircuit], seed: int) -> list[int]:
     """Execute a list of one-shot circuits in one Aer job."""
     if not circuits:
         return []
@@ -88,12 +105,12 @@ def simulate_bb84(
     randomness_mode: Literal["research", "secure"] = "research",
     visual_entropy_digest: bytes | None = None,
 ) -> BB84Result:
-    """Run BB84 in reproducible research mode or OS-seeded hybrid secure mode.
+    """Run BB84 in reproducible research mode or experimental hybrid mode.
 
     Research mode uses NumPy's seeded generator for repeatable experiments.
-    Secure mode uses an HMAC-SHA-256 counter stream keyed from mandatory OS
-    entropy and optional supplemental visual entropy. It is educational and
-    has not been independently validated or certified as a DRBG.
+    Experimental hybrid mode uses an HMAC-SHA-256 stream keyed from mandatory
+    OS entropy and optional supplemental visual input. It is not a certified
+    or independently reviewed DRBG.
     """
     probabilities = {
         "eve_probability": eve_probability,
@@ -102,12 +119,12 @@ def simulate_bb84(
         "sample_fraction": sample_fraction,
     }
     for name, value in probabilities.items():
-        if not 0.0 <= value <= 1.0:
-            raise ValueError(f"{name} must be between 0 and 1.")
+        if not math.isfinite(value) or not 0.0 <= value <= 1.0:
+            raise ValueError(f"{name} must be finite and between 0 and 1.")
     if sample_fraction <= 0.0:
         raise ValueError("sample_fraction must be greater than 0.")
-    if n_bits < 2:
-        raise ValueError("n_bits must be at least 2.")
+    if not isinstance(n_bits, int) or isinstance(n_bits, bool) or n_bits < 2:
+        raise ValueError("n_bits must be an integer of at least 2.")
     if randomness_mode not in ("research", "secure"):
         raise ValueError("randomness_mode must be 'research' or 'secure'.")
     if randomness_mode == "research" and visual_entropy_digest is not None:
@@ -128,9 +145,7 @@ def simulate_bb84(
 
     eve_indices = np.flatnonzero(intercepted).tolist()
     eve_circuits = [
-        _measurement_circuit(
-            int(alice_bits[i]), str(alice_bases[i]), str(eve_bases[i]), rng
-        )
+        _measurement_circuit(int(alice_bits[i]), str(alice_bases[i]), str(eve_bases[i]), rng)
         for i in eve_indices
     ]
     eve_outcomes = _run_batch(AerSimulator(), eve_circuits, aer_seed)
@@ -164,23 +179,38 @@ def simulate_bb84(
 
     if sifted_count < 2:
         return BB84Result(
-            n_bits, sifted_count, sifted_count, "", "", 0.0,
-            eve_probability, bit_flip_probability, phase_flip_probability,
-            0, "INSUFFICIENT DATA — RUN MORE SIGNALS",
-            randomness_mode, visual_entropy_digest is not None,
+            transmissions=n_bits,
+            sifted_count=sifted_count,
+            qber_sample_size=sifted_count,
+            alice_key="",
+            bob_key="",
+            qber=0.0,
+            qber_ci_low=0.0,
+            qber_ci_high=1.0,
+            simulator_qber=0.0,
+            eve_probability=eve_probability,
+            bit_flip_probability=bit_flip_probability,
+            phase_flip_probability=phase_flip_probability,
+            detected_errors=0,
+            security_status="INSUFFICIENT DATA — RUN MORE SIGNALS",
+            randomness_mode=randomness_mode,
+            visual_entropy_used=visual_entropy_digest is not None,
         )
 
     sample_size = min(
         sifted_count - 1,
         max(1, int(round(sifted_count * sample_fraction))),
     )
-    sample_indices = set(
-        rng.choice(sifted_count, size=sample_size, replace=False).tolist()
-    )
-    sample_errors = sum(
-        alice_sifted[i] != bob_sifted[i] for i in sample_indices
-    )
+    sample_indices = set(rng.choice(sifted_count, size=sample_size, replace=False).tolist())
+    sample_errors = sum(alice_sifted[i] != bob_sifted[i] for i in sample_indices)
     qber = sample_errors / sample_size
+    ci_low, ci_high = _wilson_interval(sample_errors, sample_size)
+
+    # This full-data value is available only because this is a simulator.
+    # A real QKD protocol must not disclose every sifted bit to obtain it.
+    simulator_errors = sum(a != b for a, b in zip(alice_sifted, bob_sifted))
+    simulator_qber = simulator_errors / sifted_count
+
     remaining_a = [v for i, v in enumerate(alice_sifted) if i not in sample_indices]
     remaining_b = [v for i, v in enumerate(bob_sifted) if i not in sample_indices]
 
@@ -196,6 +226,9 @@ def simulate_bb84(
         alice_key="".join(map(str, remaining_a)),
         bob_key="".join(map(str, remaining_b)),
         qber=qber,
+        qber_ci_low=ci_low,
+        qber_ci_high=ci_high,
+        simulator_qber=simulator_qber,
         eve_probability=eve_probability,
         bit_flip_probability=bit_flip_probability,
         phase_flip_probability=phase_flip_probability,
