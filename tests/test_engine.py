@@ -104,3 +104,34 @@ def test_visual_entropy_is_rejected_in_research_mode():
             randomness_mode="research",
             visual_entropy_digest=b"not-allowed-here",
         )
+
+
+def test_visual_input_comparison_runs_both_conditions():
+    from bb84.experiments import run_visual_input_comparison
+
+    frame = run_visual_input_comparison(
+        visual_digest=b"test-visual-digest",
+        n_bits=64,
+        repeats=2,
+    )
+    assert len(frame) == 4
+    assert set(frame["condition"]) == {"OS entropy only", "OS entropy + visual digest"}
+    assert frame.groupby("condition").size().to_dict() == {
+        "OS entropy + visual digest": 2,
+        "OS entropy only": 2,
+    }
+    assert not frame.loc[frame["condition"] == "OS entropy only", "visual_input_used"].any()
+    assert frame.loc[frame["condition"] == "OS entropy + visual digest", "visual_input_used"].all()
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"visual_digest": b"", "repeats": 2},
+    {"visual_digest": b"x", "repeats": 1},
+    {"visual_digest": b"x", "repeats": 31},
+    {"visual_digest": b"x", "n_bits": 1, "repeats": 2},
+])
+def test_visual_input_comparison_rejects_invalid_parameters(kwargs):
+    from bb84.experiments import run_visual_input_comparison
+
+    with pytest.raises(ValueError):
+        run_visual_input_comparison(**kwargs)
