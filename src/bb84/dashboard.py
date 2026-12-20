@@ -36,28 +36,36 @@ def apply_branding(active: str) -> None:
         <style>
         @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
         html, body, [class*="css"] { font-family: 'Manrope', sans-serif; }
-        .stApp { background: radial-gradient(ellipse at 85% 0%, #172b43 0%, #0a1220 42%, #080e18 100%); }
-        [data-testid="stSidebar"] { background: #0d1928; border-right: 1px solid #20354b; }
-        [data-testid="stSidebar"] .stMarkdown p { color: #a9bbcf; }
-        h1, h2, h3 { letter-spacing: -0.035em; }
+        .stApp { background: #ffffff; color: #202124; }
+        [data-testid="stHeader"] { background: rgba(255,255,255,.94); }
+        [data-testid="stSidebar"] { background: #fff9e6; border-right: 1px solid #f0df9b; }
+        [data-testid="stSidebar"] .stMarkdown p,
+        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] { color: #66551b; }
+        h1, h2, h3 { color: #202124; letter-spacing: -0.035em; }
         h1 { font-weight: 800 !important; }
-        [data-testid="stMetric"] { background: linear-gradient(145deg, #14263a, #101d2d); border: 1px solid #28415a; padding: 18px 20px; border-radius: 16px; }
-        [data-testid="stMetricLabel"] { color: #9db1c8 !important; }
-        [data-testid="stMetricValue"] { color: #f2f7ff !important; }
+        [data-testid="stMetric"] { background: #fffdf5; border: 1px solid #f0df9b; padding: 18px 20px; border-radius: 16px; }
+        [data-testid="stMetricLabel"] { color: #6b6250 !important; }
+        [data-testid="stMetricValue"] { color: #202124 !important; }
         div.stButton > button, div.stDownloadButton > button, a[data-testid="stPageLink-NavLink"] {
-          border-radius: 11px; border: 1px solid #31516b; font-weight: 700;
+          border-radius: 11px; border: 1px solid #e2c75c; color: #332900; font-weight: 700; background: #fffdf5;
         }
-        div.stButton > button[kind="primary"] { background: linear-gradient(100deg,#20a997,#3bcdbb); border: 0; color: #07151c; }
-        .qc-eyebrow { color:#42d6c5; font: 500 0.78rem 'DM Mono', monospace; letter-spacing:.16em; text-transform:uppercase; }
-        .qc-hero { padding: 34px; border:1px solid #29445c; border-radius:22px; background:linear-gradient(120deg,rgba(27,55,78,.95),rgba(14,27,43,.88)); margin: 8px 0 22px; }
-        .qc-hero h1 { font-size: clamp(2.3rem,5vw,4rem); margin:.25rem 0; }
-        .qc-hero p { color:#b5c6d8; max-width:760px; font-size:1.05rem; }
-        .qc-card { height:100%; padding:22px; border-radius:17px; border:1px solid #29445c; background:linear-gradient(145deg,#14263a,#0e1a29); }
-        .qc-card .num { color:#42d6c5; font:500 .78rem 'DM Mono',monospace; }
-        .qc-card h3 { margin:.45rem 0; font-size:1.15rem; }
-        .qc-card p { color:#a9bbcf; font-size:.92rem; min-height:58px; }
-        .qc-tag { display:inline-block; padding:4px 9px; border:1px solid #31516b; border-radius:99px; color:#8fe9dc; font: .72rem 'DM Mono',monospace; }
-        .stCaption, [data-testid="stCaptionContainer"] { color:#8fa4ba; }
+        div.stButton > button:hover, div.stDownloadButton > button:hover, a[data-testid="stPageLink-NavLink"]:hover {
+          border-color: #bd9200; color: #202124; background: #fff4c2;
+        }
+        div.stButton > button[kind="primary"] { background: #f2c629; border: 1px solid #d6a900; color: #292000; }
+        div.stButton > button[kind="primary"]:hover { background: #e8b900; border-color: #bd9200; }
+        .qc-eyebrow { color:#9a7600; font: 500 0.78rem 'DM Mono', monospace; letter-spacing:.16em; text-transform:uppercase; }
+        .qc-hero { padding: 34px; border:1px solid #f0df9b; border-radius:22px; background:linear-gradient(120deg,#fff8dc,#ffffff 78%); margin: 8px 0 22px; }
+        .qc-hero h1 { color:#202124; font-size: clamp(2.3rem,5vw,4rem); margin:.25rem 0; }
+        .qc-hero p { color:#5f5847; max-width:760px; font-size:1.05rem; }
+        .qc-card { height:100%; padding:22px; border-radius:17px; border:1px solid #f0df9b; background:#fffdf6; }
+        .qc-card .num { color:#9a7600; font:500 .78rem 'DM Mono',monospace; }
+        .qc-card h3 { color:#202124; margin:.45rem 0; font-size:1.15rem; }
+        .qc-card p { color:#625b4b; font-size:.92rem; min-height:58px; }
+        .qc-tag { display:inline-block; padding:4px 9px; border:1px solid #e2c75c; border-radius:99px; color:#765b00; background:#fff8dc; font: .72rem 'DM Mono',monospace; }
+        .stCaption, [data-testid="stCaptionContainer"] { color:#716a59; }
+        [data-testid="stAlert"] { border-radius:12px; }
+        [data-testid="stDataFrame"], [data-testid="stTable"] { border:1px solid #eee2b8; border-radius:12px; }
         </style>
         """,
         unsafe_allow_html=True,
