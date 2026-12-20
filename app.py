@@ -1,6 +1,13 @@
 """Interactive Streamlit dashboard for the Q-Cryptonix BB84 simulator."""
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+# The project uses a src/ layout. Streamlit Cloud runs app.py from the
+# repository root, so add src/ to Python's import path before importing bb84.
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+
 import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
