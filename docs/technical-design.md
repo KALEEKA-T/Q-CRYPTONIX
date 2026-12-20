@@ -20,7 +20,7 @@ Build an educational BB84 QKD simulator using Python, Qiskit 2.x and Qiskit Aer,
 
 The visual digest is supplemental input, not an entropy guarantee. The OS entropy source is mandatory even when no visual input is supplied. The current diagnostic byte-frequency entropy is a Shannon statistic over observed bytes, not a min-entropy estimate and not an entropy-source certification. Repeated frames, compression, predictable scene motion, lighting, camera pipeline behavior and attacker-selected footage can make the visual source predictable.
 
-Streamlit camera input captures a still snapshot; it is not a continuous video stream. Recorded footage is sampled up to 120 frames with OpenCV. This is a prototype acquisition path, not a validated physical entropy appliance.
+Streamlit camera input captures a still snapshot; it is not a continuous video stream. Recorded footage is sampled up to 120 frames with PyAV. This is a prototype acquisition path, not a validated physical entropy appliance.
 
 The custom HMAC counter stream is an experimental educational construction. It has not been independently reviewed, certified, formally analyzed, or validated as a DRBG. It must not be used for production cryptographic keys or protection of real data. A production design should use a vetted cryptographic library, a reviewed DRBG, documented entropy-source assessment and health tests.
 
