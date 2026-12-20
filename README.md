@@ -92,6 +92,10 @@ pytest
 - The sweep's 95% interval describes uncertainty in the mean across repeated trials; it is not a finite-key security proof. Research mode is repeatable for a fixed seed; hybrid mode is intentionally non-repeatable and always uses OS entropy.
 - Compare OS-only hybrid mode against hybrid mode with visual input. The visual digest changes the supplemental input, but this does not prove that the footage added a known number of entropy bits or increased security.
 
+## Recorded experimental results
+
+The initial three seeded experiments (ideal baseline, combined channel noise, and full intercept-resend) are documented in [`docs/experimental-results.md`](docs/experimental-results.md), with a machine-readable summary in [`docs/experimental-results.csv`](docs/experimental-results.csv). These values were transcribed from the app screenshots; the screenshots and downloadable per-run JSON exports should be retained as primary evidence. The three runs used reproducible research mode, so visual footage was not mixed into their random-number generation.
+
 ## QBER and security interpretation
 
 The simulator estimates QBER from a random sample of sifted bits and excludes the disclosed sample from the candidate key. The 11% Shor–Preskill figure is an **asymptotic reference under specific assumptions**, not a universal cutoff or a finite-key security proof. Sampling variation is significant for small experiments. QBER can arise from channel noise and does not uniquely identify Eve; a low QBER does not prove that no attacker is present.
