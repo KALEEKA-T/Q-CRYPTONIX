@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import matplotlib.pyplot as plt
 import streamlit as st
-from bb84.dashboard import apply_branding, page_header
+from bb84.dashboard import PAGES, apply_branding, page_header
 
 apply_branding("Statistical research")
 page_header(
@@ -45,6 +45,7 @@ if run:
     st.session_state["eve_sweep_frame"] = frame
 
 frame = st.session_state.get("eve_sweep_frame")
+st.markdown("""<style>table.qc-data-table{width:100%;border-collapse:collapse;color:#e8f0fa;font-size:.86rem}table.qc-data-table th{background:#14263a;color:#8fe9dc;text-align:left;padding:10px}table.qc-data-table td{padding:9px 10px;border-top:1px solid #29445c}table.qc-data-table tr:nth-child(even) td{background:rgba(20,38,58,.55)}</style>""", unsafe_allow_html=True)
 st.markdown("## Experiment A · Eavesdropper interception sweep")
 st.write("Eleven interception levels are tested. Repeated seeded trials estimate the mean sampled QBER and its 95% confidence interval.")
 if frame is not None:
@@ -60,7 +61,7 @@ if frame is not None:
     ax.legend()
     st.pyplot(fig, use_container_width=True)
     plt.close(fig)
-    st.dataframe(frame, use_container_width=True, hide_index=True)
+    st.markdown(frame.to_html(index=False, border=0, escape=True, classes="qc-data-table"), unsafe_allow_html=True)
     st.download_button("Download Eve sweep (CSV)", frame.to_csv(index=False), "q-cryptonix-eve-sweep.csv", "text/csv")
     st.download_button("Download Eve sweep (JSON)", frame.to_json(orient="records", indent=2), "q-cryptonix-eve-sweep.json", "application/json")
 else:
@@ -90,7 +91,7 @@ if not video_digest or not camera_digest:
         "The comparison needs both visual sources from the Visual Entropy Lab. "
         "Process a recorded clip and capture a camera snapshot, then return here."
     )
-    st.page_link("pages/2_Visual_Entropy_Lab.py", label="Open Visual Entropy Lab →", icon="🎞️")
+    st.page_link(PAGES["visual"], label="Open Visual Entropy Lab →", icon="🎞️")
 else:
     left, right = st.columns(2)
     with left:
@@ -123,7 +124,7 @@ else:
         from bb84.experiments import summarize_three_condition_comparison
         summary = summarize_three_condition_comparison(raw)
         st.markdown("### Summary of observed results")
-        st.dataframe(summary, use_container_width=True, hide_index=True)
+        st.markdown(summary.to_html(index=False, border=0, escape=True, classes="qc-data-table"), unsafe_allow_html=True)
         fig, ax = plt.subplots(figsize=(9, 4.5))
         positions = list(range(len(summary)))
         means = summary["mean_sample_qber"] * 100
@@ -138,7 +139,7 @@ else:
         st.pyplot(fig, use_container_width=True)
         plt.close(fig)
         st.markdown("### Trial-level evidence")
-        st.dataframe(raw, use_container_width=True, hide_index=True)
+        st.markdown(raw.to_html(index=False, border=0, escape=True, classes="qc-data-table"), unsafe_allow_html=True)
         st.download_button(
             "Download raw trial results (CSV)",
             raw.to_csv(index=False),
