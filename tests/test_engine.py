@@ -67,18 +67,18 @@ def test_eve_sweep_requires_repeats_for_variability():
 
 
 def test_secure_mode_uses_os_randomness_without_visual_source():
-    result = simulate_bb84(n_bits=64, randomness_mode="secure")
-    assert result.randomness_mode == "secure"
+    result = simulate_bb84(n_bits=64, randomness_mode="hybrid")
+    assert result.randomness_mode == "hybrid"
     assert result.visual_entropy_used is False
 
 
 def test_secure_mode_accepts_supplemental_visual_digest():
     result = simulate_bb84(
         n_bits=64,
-        randomness_mode="secure",
+        randomness_mode="hybrid",
         visual_entropy_digest=b"sample-visual-entropy-digest",
     )
-    assert result.randomness_mode == "secure"
+    assert result.randomness_mode == "hybrid"
     assert result.visual_entropy_used is True
 
 
