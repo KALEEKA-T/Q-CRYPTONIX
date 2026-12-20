@@ -117,3 +117,59 @@ def run_visual_input_comparison(
                 "visual_input_used": result.visual_entropy_used,
             })
     return pd.DataFrame(rows)
+
+
+def run_three_condition_visual_comparison(
+    recorded_video_digest: bytes,
+    live_camera_digest: bytes,
+    n_bits: int = 256,
+    repeats: int = 30,
+    eve_probability: float = 0.0,
+    bit_flip_probability: float = 0.0,
+    phase_flip_probability: float = 0.0,
+) -> pd.DataFrame:
+    """Compare OS-only, recorded-video and live-camera supplemental-input conditions.
+
+    Each trial uses fresh OS entropy. The visual inputs are fixed supplemental
+    digests for their respective conditions. This is an application-level
+    comparison, not an entropy estimate or cryptographic security evaluation.
+    """
+    if not isinstance(recorded_video_digest, bytes) or not recorded_video_digest:
+        raise ValueError("A non-empty recorded-video digest is required.")
+    if not isinstance(live_camera_digest, bytes) or not live_camera_digest:
+        raise ValueError("A non-empty live-camera digest is required.")
+    if not isinstance(repeats, int) or isinstance(repeats, bool) or not 2 <= repeats <= 30:
+        raise ValueError("repeats must be an integer between 2 and 30.")
+    if not isinstance(n_bits, int) or isinstance(n_bits, bool) or n_bits < 2:
+        raise ValueError("n_bits must be an integer of at least 2.")
+
+    conditions = (
+        ("OS entropy only", None),
+        ("Recorded video + OS entropy", recorded_video_digest),
+        ("Live camera + OS entropy", live_camera_digest),
+    )
+    rows = []
+    for condition, digest in conditions:
+        for trial in range(1, repeats + 1):
+            result = simulate_bb84(
+                n_bits=n_bits,
+                eve_probability=eve_probability,
+                bit_flip_probability=bit_flip_probability,
+                phase_flip_probability=phase_flip_probability,
+                randomness_mode="hybrid",
+                visual_entropy_digest=digest,
+            )
+            rows.append({
+                "condition": condition,
+                "trial": trial,
+                "signals": result.transmissions,
+                "sifted_bits": result.sifted_count,
+                "sample_size": result.qber_sample_size,
+                "sample_qber": result.qber,
+                "sample_qber_ci_low": result.qber_ci_low,
+                "sample_qber_ci_high": result.qber_ci_high,
+                "simulator_qber": result.simulator_qber,
+                "candidate_key_bits": result.final_key_length,
+                "visual_input_used": result.visual_entropy_used,
+            })
+    return pd.DataFrame(rows)
