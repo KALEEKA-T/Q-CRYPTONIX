@@ -1,43 +1,34 @@
 # Q-Cryptonix technical design
 
 ## Objective
+Build an educational BB84 QKD simulator using Python, Qiskit 2.x and Qiskit Aer. The system demonstrates state preparation, basis sifting, intercept-resend eavesdropping, sample-based QBER estimation and illustrative channel noise.
 
-Q-Cryptonix is an educational BB84 quantum key distribution (QKD) simulator. It models Alice's state preparation, Bob's basis selection and measurement, basis sifting, intercept-resend eavesdropping, and simple Pauli-channel noise.
+## Protocol workflow
+1. Alice generates random bit and basis arrays.
+2. Alice prepares each signal in Z or X basis: Z maps 0/1 to |0>/|1>; X maps 0/1 to |+>/|->.
+3. Eve optionally intercepts a signal, measures in a random basis and resends a replacement state.
+4. Bob independently chooses a measurement basis and measures.
+5. Alice and Bob compare basis choices publicly and retain matching positions.
+6. A random sample of sifted positions is disclosed to estimate QBER. The sample is excluded from the candidate key.
 
-## Protocol flow
+## Quantum circuit mapping
+- Z-basis encoding: apply X for bit 1; leave |0> for bit 0.
+- X-basis encoding: apply H after Z encoding.
+- X-basis measurement: apply H before computational-basis measurement.
+- Qiskit Aer executes each prepare/channel/measure circuit.
 
-1. Alice generates random classical bits and random Z/X encoding bases.
-2. Alice encodes each bit as |0>, |1>, |+>, or |->.
-3. The channel optionally allows Eve to intercept a signal, measure it in a randomly selected basis, and prepare a replacement qubit.
-4. Bob independently chooses a Z/X measurement basis and measures the received qubit.
-5. Alice and Bob publicly compare basis choices and retain positions where their bases match.
-6. The simulator compares sifted strings to calculate QBER.
+## Experiments
+The dashboard sweeps Eve interception probability from 0% to 100%. Under ideal assumptions, full random-basis intercept-resend produces an expected QBER near 25%; partial interception contributes approximately 25% times the intercepted fraction. Finite sample size causes statistical variation. Bit-flip and phase-flip channel events can be varied independently.
 
-## Quantum encoding
+## Metrics
+- Transmissions: signals sent by Alice.
+- Sifted count: positions where Alice and Bob chose the same basis.
+- Sample QBER: mismatches in the publicly disclosed sample divided by sample size.
+- Candidate key length: sifted bits remaining after removing the disclosed sample.
+- Security indicator: flags sample QBER at or above the 11% asymptotic reference for investigation. This is not a proof of security or a universal threshold.
 
-- Z basis: bit 0 -> |0>; bit 1 -> |1>.
-- X basis: bit 0 -> |+> = (|0> + |1>)/sqrt(2); bit 1 -> |-> = (|0> - |1>)/sqrt(2).
-- To measure in X, apply a Hadamard gate before computational-basis measurement.
+## Limitations
+This simulator is educational, not a real photon link or production QKD implementation. It does not implement authenticated classical communication, error correction/information reconciliation, privacy amplification, finite-key composable security proofs, detector side-channel analysis, photon-source imperfections, or a calibrated physical noise model. A low QBER cannot prove that Eve is absent, and QBER alone cannot distinguish an attacker from ordinary channel noise.
 
-## Expected behavior
-
-With ideal circuits and no Eve or channel errors, sifted keys should match. With full random-basis intercept-resend, the expected QBER approaches 25% over many sifted bits. For interception fraction p, the expected contribution approaches 25% * p, absent other noise.
-
-## Important security qualifications
-
-- The 11% Shor-Preskill value is an asymptotic reference under specific assumptions; it is not a universal threshold and does not prove security for a finite sample.
-- A low QBER does not prove that no attacker is present.
-- QBER alone cannot reliably distinguish Eve from ordinary channel noise.
-- A real protocol estimates QBER from a random sample disclosed over an authenticated classical channel and removes those disclosed bits from the key.
-- This simulator does not implement authenticated classical communication, finite-key composable security proofs, photon-source imperfections, detector side channels, or a physical optical link.
-- The Pauli X/Z noise events in this first engine are explicit stochastic educational channel errors, not a calibrated hardware noise model.
-
-## Stack
-
-- Python 3.11/3.12: implementation language.
-- Qiskit 2.x: quantum circuit construction.
-- Qiskit Aer: local quantum circuit execution and measurement.
-- NumPy: reproducible classical randomness and experiment data.
-- pytest: automated correctness checks.
-- Matplotlib: planned experiment visualizations.
-- Streamlit: planned optional user interface, layered over the simulation engine.
+## Reproducibility
+Set the integer seed in the dashboard or call `simulate_bb84(..., seed=...)` in Python. Experiment sweeps use deterministic per-run seeds.
