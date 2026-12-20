@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "q-cryptonix"
-version = "0.1.0"
+version = "0.2.0"
 description = "A Qiskit-based BB84 quantum key distribution and eavesdropper-detection simulator."
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
@@ -13,6 +13,7 @@ dependencies = [
   "qiskit>=2.0,<3.0",
   "qiskit-aer>=0.17,<0.18",
   "numpy>=1.26",
+  "pandas>=2.0",
   "matplotlib>=3.8"
 ]
 
