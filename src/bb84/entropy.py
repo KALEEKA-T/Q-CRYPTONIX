@@ -61,40 +61,30 @@ def analyse_video_upload(
     max_frames: int = 120,
     filename: str = "upload.mp4",
 ) -> tuple[bytes, VisualEntropyReport]:
-    """Sample frames from an uploaded video using optional OpenCV support."""
+    """Sample frames from an uploaded video using PyAV (already used by Streamlit)."""
 
     try:
-        import cv2
+        import av
     except ImportError as exc:
-        raise RuntimeError("Video support is unavailable. Install opencv-python-headless.") from exc
+        raise RuntimeError("Video support is unavailable because PyAV is not installed.") from exc
 
-    import tempfile
-    from pathlib import Path
-
-    suffix = Path(filename).suffix.lower()
-    if suffix not in {".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v"}:
-        suffix = ".mp4"
-    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as handle:
-        handle.write(payload)
-        video_path = Path(handle.name)
     frames: list[bytes] = []
-    capture = cv2.VideoCapture(str(video_path))
     try:
-        total = int(capture.get(cv2.CAP_PROP_FRAME_COUNT)) or max_frames
-        step = max(1, total // max_frames)
-        index = 0
-        while len(frames) < max_frames:
-            ok, frame = capture.read()
-            if not ok:
-                break
-            if index % step == 0:
-                rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-                image = Image.fromarray(rgb)
-                frames.append(_normalise_frame(image))
-            index += 1
-    finally:
-        capture.release()
-        video_path.unlink(missing_ok=True)
+        with av.open(io.BytesIO(payload)) as container:
+            video_stream = next((s for s in container.streams if s.type == "video"), None)
+            if video_stream is None:
+                raise ValueError("The uploaded file does not contain a video stream.")
+            total = int(video_stream.frames or 0)
+            step = max(1, total // max_frames) if total else 1
+            for index, frame in enumerate(container.decode(video=video_stream.index)):
+                if index % step == 0:
+                    frames.append(_normalise_frame(frame.to_image()))
+                    if len(frames) >= max_frames:
+                        break
+    except Exception as exc:
+        if isinstance(exc, ValueError):
+            raise
+        raise ValueError(f"Could not decode this video: {exc}") from exc
     if not frames:
         raise ValueError("No readable frames were found in this video.")
     return _analyse_frames(frames, "uploaded video")
