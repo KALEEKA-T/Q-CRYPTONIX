@@ -4,6 +4,14 @@ from __future__ import annotations
 import math
 from statistics import mean, stdev
 
+# Two-sided 95% Student-t critical values for 1..29 degrees of freedom.
+# The UI caps repetitions at 30, so this table covers every supported case.
+_T_CRITICAL_95 = (
+    0.0, 12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262,
+    2.228, 2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093,
+    2.086, 2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045,
+)
+
 import pandas as pd
 
 from .engine import simulate_bb84
@@ -19,11 +27,11 @@ def run_eve_sweep(
 ) -> pd.DataFrame:
     """Run reproducible repeated trials and estimate uncertainty at each Eve level.
 
-    The 95% interval is a normal-approximation confidence interval for the
+    The 95% interval is a two-sided Student-t confidence interval for the
     mean sampled QBER across independent seeded trials, clipped to [0, 1].
     """
-    if repeats < 2:
-        raise ValueError("repeats must be at least 2 to estimate variability.")
+    if not isinstance(repeats, int) or isinstance(repeats, bool) or not 2 <= repeats <= 30:
+        raise ValueError("repeats must be an integer between 2 and 30.")
     if n_bits < 2:
         raise ValueError("n_bits must be at least 2.")
     if not probabilities:
@@ -48,7 +56,8 @@ def run_eve_sweep(
 
         average = mean(sample_qbers)
         standard_deviation = stdev(sample_qbers)
-        margin = 1.96 * standard_deviation / math.sqrt(repeats)
+        critical = _T_CRITICAL_95[repeats - 1]
+        margin = critical * standard_deviation / math.sqrt(repeats)
         rows.append({
             "eve_probability": probability,
             "mean_qber": average,
