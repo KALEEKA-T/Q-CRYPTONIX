@@ -76,7 +76,7 @@ with st.sidebar:
     phase_noise = st.slider("Phase-flip channel probability", 0.0, 0.20, 0.0, 0.01)
     randomness_mode = st.radio(
         "Randomness mode",
-        ["research", "secure"],
+        ["research", "hybrid"],
         format_func=lambda value: "Reproducible research (seeded)" if value == "research" else "OS-seeded hybrid RNG (experimental)",
     )
     seed = st.number_input("Research seed", min_value=0, max_value=999999, value=2026)
@@ -84,7 +84,7 @@ with st.sidebar:
 
 if run:
     if randomness_mode == "research" and visual_digest is not None:
-        st.warning("Visual input is ignored in reproducible research mode. Select secure mode to mix it as supplemental input.")
+        st.warning("Visual input is ignored in reproducible research mode. Select hybrid mode to mix it as supplemental input.")
     with st.spinner("Preparing and measuring BB84 quantum circuits with Qiskit Aer..."):
         result = simulate_bb84(
             n_bits=n_bits,
@@ -93,7 +93,7 @@ if run:
             phase_flip_probability=phase_noise,
             seed=int(seed) if randomness_mode == "research" else None,
             randomness_mode=randomness_mode,
-            visual_entropy_digest=visual_digest if randomness_mode == "secure" else None,
+            visual_entropy_digest=visual_digest if randomness_mode == "hybrid" else None,
         )
     st.session_state["result"] = result
 
