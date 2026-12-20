@@ -142,3 +142,26 @@ No license is declared in this repository. Unless a license is added, standard c
 ### Repeated visual-input comparison
 
 When an image, camera snapshot, or recorded clip has been processed, the dashboard can run repeated hybrid-mode trials under two conditions: (1) operating-system entropy only and (2) operating-system entropy plus the same visual digest as supplemental input. It reports each trial's sampled QBER, simulator-only QBER, sifted-bit count and candidate-key length, with a descriptive summary and CSV export. Every trial still obtains fresh operating-system entropy. This is an exploratory application-level comparison, not a controlled entropy-source experiment, a min-entropy estimate, or evidence that visual input improves cryptographic security.
+
+
+## Three-condition visual-input experiment
+
+The Statistical Research workspace supports a repeated comparison across three conditions:
+
+1. **OS entropy only** — hybrid mode obtains fresh operating-system entropy without a visual digest.
+2. **Recorded video + OS entropy** — a processed recorded-video digest is supplied as supplemental input.
+3. **Live camera + OS entropy** — a processed camera snapshot digest is supplied as supplemental input.
+
+Process a recorded clip and capture a camera snapshot in the Visual Entropy Lab during the same browser session. Then open Statistical Research, choose the same signal count and channel settings for every condition, and run 2–30 independent trials per condition (30 is the recommended default). The application exports both trial-level CSV/JSON data and condition-level summaries with 95% Student-t confidence intervals for mean sampled QBER.
+
+These intervals describe simulator output variability; they do not estimate source min-entropy, certify a random-number generator, or demonstrate a cryptographic security improvement. Recorded video is replayable and must not be treated as a trusted entropy source.
+
+## Deployment and verification
+
+- Streamlit Community Cloud entrypoint: `app.py` on the `main` branch.
+- The application uses one registered page list and a single branded sidebar menu. Navigation targets use the same registered Streamlit Page objects to avoid invalid page-switch paths.
+- Statistical tables are rendered as HTML rather than Arrow-backed Streamlit dataframes, avoiding a known failure path seen in the hosted app traceback.
+- GitHub Actions compiles the source, runs the unit suite and starts the Streamlit server for a health-endpoint smoke test.
+- A successful CI run confirms repository-level checks only. Camera permissions, video decoding in the hosted environment and actual browser navigation must still be verified in a browser session.
+
+If Streamlit Community Cloud is configured with an incompatible Python/dependency combination, select Python 3.12 in the app's Advanced settings. Community Cloud's Python version is selected in its deployment settings; a `runtime.txt` file does not override that setting.
