@@ -40,20 +40,12 @@ def apply_branding(active: str) -> None:
         st.markdown("## 🔐 Q-CRYPTONIX")
         st.caption("QUANTUM SECURITY RESEARCH LAB")
         st.divider()
-        st.markdown(f"**Current workspace**  \n{active}")
-        st.markdown(" ")
-        st.markdown("### Research navigation")
-        st.page_link("pages/0_Home.py", label="Research overview", icon="🏠")
-        st.page_link("pages/1_BB84_Simulator.py", label="BB84 simulator", icon="🔐")
-        st.page_link("pages/2_Visual_Entropy_Lab.py", label="Visual entropy lab", icon="🎞️")
-        st.page_link("pages/3_Eve_Attack_Lab.py", label="Eve attack lab", icon="🛡️")
-        st.page_link("pages/4_Statistical_Research.py", label="Statistical research", icon="📊")
-        st.page_link("pages/5_Protocol_Methodology.py", label="Protocol & methodology", icon="📘")
-        st.divider()
+        st.markdown("**Current workspace**")
+        st.markdown(active)
         st.caption("BB84 • Qiskit Aer • Statistical analysis")
         st.divider()
+        st.caption("Use the single app navigation menu above to switch workspaces. Each module has its own focused controls and results.")
         st.caption("Educational simulator — not production QKD.")
-
 
 def page_header(eyebrow: str, title: str, description: str) -> None:
     st.page_link("pages/0_Home.py", label="← Back to research overview", icon="🏠")
