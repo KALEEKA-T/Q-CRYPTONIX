@@ -173,3 +173,31 @@ def run_three_condition_visual_comparison(
                 "visual_input_used": result.visual_entropy_used,
             })
     return pd.DataFrame(rows)
+
+
+def summarize_three_condition_comparison(frame: pd.DataFrame) -> pd.DataFrame:
+    """Summarize per-trial QBER with a 95% Student-t CI for each condition mean."""
+    required = {"condition", "sample_qber", "simulator_qber"}
+    if not required.issubset(frame.columns):
+        raise ValueError(f"Comparison data must include {sorted(required)}.")
+    summaries = []
+    for condition, group in frame.groupby("condition", sort=False):
+        values = group["sample_qber"].astype(float).tolist()
+        count = len(values)
+        if count < 2 or count > 30:
+            raise ValueError("Each condition must contain between 2 and 30 trials.")
+        average = mean(values)
+        deviation = stdev(values)
+        margin = _T_CRITICAL_95[count - 1] * deviation / math.sqrt(count)
+        summaries.append({
+            "condition": condition,
+            "trials": count,
+            "mean_sample_qber": average,
+            "sample_qber_std": deviation,
+            "ci95_low": max(0.0, average - margin),
+            "ci95_high": min(1.0, average + margin),
+            "mean_simulator_qber": mean(group["simulator_qber"].astype(float).tolist()),
+            "mean_sifted_bits": mean(group["sifted_bits"].astype(float).tolist()),
+            "mean_candidate_key_bits": mean(group["candidate_key_bits"].astype(float).tolist()),
+        })
+    return pd.DataFrame(summaries)
