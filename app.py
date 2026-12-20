@@ -76,7 +76,7 @@ with st.sidebar:
     randomness_mode = st.radio(
         "Randomness mode",
         ["research", "secure"],
-        format_func=lambda value: "Reproducible research (seeded)" if value == "research" else "OS CSPRNG + optional visual input",
+        format_func=lambda value: "Reproducible research (seeded)" if value == "research" else "OS-seeded hybrid RNG (experimental)",
     )
     seed = st.number_input("Research seed", min_value=0, max_value=999999, value=2026)
     run = st.button("Run BB84 simulation", type="primary", use_container_width=True)
@@ -162,7 +162,7 @@ st.markdown("""
 4. Alice and Bob retain only matching-basis positions (basis sifting).
 5. A random sample is disclosed to estimate QBER; sample bits are excluded from the candidate key.
 
-**Randomness research note:** Research mode uses a seeded NumPy generator for reproducibility. Secure mode uses an educational HMAC-SHA-256 counter stream keyed from operating-system entropy and optionally mixes a digest of visual frames. The visual input is supplemental and receives no assumed entropy credit. This custom generator is not independently validated or certified as a DRBG; use a vetted cryptographic library and reviewed entropy design for real security applications.
+**Randomness research note:** Research mode uses a seeded NumPy generator for reproducibility. Experimental hybrid mode uses an HMAC-SHA-256 counter stream keyed from operating-system entropy and optionally mixes a digest of visual frames. The visual input is supplemental and receives no assumed entropy credit. This custom generator is not independently validated or certified as a DRBG; use a vetted cryptographic library and reviewed entropy design for real security applications.
 
 **Security note:** 11% is an asymptotic reference under specific assumptions, not a universal security guarantee. A low sampled QBER does not prove the absence of an attacker. This project does not implement authenticated classical communication, finite-key proofs, error correction, privacy amplification or physical quantum hardware.
 """)
