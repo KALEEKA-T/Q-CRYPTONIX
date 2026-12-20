@@ -76,7 +76,13 @@ def analyse_video_upload(
                 raise ValueError("The uploaded file does not contain a video stream.")
             total = int(video_stream.frames or 0)
             step = max(1, total // max_frames) if total else 1
-            for index, frame in enumerate(container.decode(video=video_stream.index)):
+            # PyAV indexes the `video=` argument within the video-stream collection,
+            # not by the container-wide stream index. OGV files may place audio
+            # first, so video_stream.index can be 1 (or higher) even when this
+            # is the first video stream; passing it directly can raise
+            # IndexError: tuple index out of range. We selected the first video
+            # stream above, therefore decode video stream position 0.
+            for index, frame in enumerate(container.decode(video=0)):
                 if index % step == 0:
                     frames.append(_normalise_frame(frame.to_image()))
                     if len(frames) >= max_frames:
