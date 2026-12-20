@@ -14,6 +14,28 @@ import streamlit as st
 from bb84 import analyse_image_uploads, analyse_video_upload
 
 st.set_page_config(page_title="Q-Cryptonix | Hybrid Entropy QKD Lab", page_icon="🔐", layout="wide")
+
+
+@st.cache_data(show_spinner="Analysing uploaded visual input...")
+def _cached_image_analysis(payloads: tuple[bytes, ...]):
+    return analyse_image_uploads(payloads)
+
+
+@st.cache_data(show_spinner="Decoding and analysing video...")
+def _cached_video_analysis(payload: bytes, filename: str):
+    return analyse_video_upload(payload, filename=filename)
+
+
+@st.cache_data(show_spinner=False)
+def _cached_eve_sweep(n_bits: int, repeats: int, seed: int, bit_noise: float, phase_noise: float):
+    from bb84.experiments import run_eve_sweep
+    return run_eve_sweep(
+        n_bits=n_bits,
+        repeats=repeats,
+        seed=seed,
+        bit_flip_probability=bit_noise,
+        phase_flip_probability=phase_noise,
+    )
 st.title("🔐 Q-CRYPTONIX")
 st.subheader("Hybrid Entropy-Assisted BB84 Quantum Key Distribution")
 st.caption("BB84 + visual entropy research + eavesdropper analysis • Educational simulator, not production QKD")
@@ -45,13 +67,13 @@ visual_digest = None
 visual_report = None
 try:
     if video_file is not None:
-        visual_digest, visual_report = analyse_video_upload(video_file.getvalue(), filename=video_file.name)
+        visual_digest, visual_report = _cached_video_analysis(video_file.getvalue(), video_file.name)
     else:
         payloads = [f.getvalue() for f in (image_frames or [])]
         if camera_frame is not None:
             payloads.append(camera_frame.getvalue())
         if payloads:
-            visual_digest, visual_report = analyse_image_uploads(payloads)
+            visual_digest, visual_report = _cached_image_analysis(tuple(payloads))
 except Exception as exc:
     st.error(f"Could not process visual input: {exc}")
 
@@ -69,7 +91,7 @@ st.divider()
 st.markdown("### 2. BB84 experiment controls")
 with st.sidebar:
     st.header("Experiment controls")
-    n_bits = st.select_slider("Signals sent", options=[128, 256, 512, 1024, 2048], value=1024)
+    n_bits = st.select_slider("Signals sent", options=[128, 256, 512, 1024, 2048], value=256)
     eve = st.slider("Eve interception probability", 0.0, 1.0, 0.0, 0.05)
     bit_noise = st.slider("Bit-flip channel probability", 0.0, 0.20, 0.0, 0.01)
     phase_noise = st.slider("Phase-flip channel probability", 0.0, 0.20, 0.0, 0.01)
@@ -144,17 +166,16 @@ st.write(
     "Compare repeated trials across Eve interception probabilities. The shaded band is a "
     "95% confidence interval for the mean sampled QBER; the simulator-only curve is diagnostic."
 )
-sweep_repeats = st.slider("Repetitions per interception level", 3, 30, 20, 1)
+sweep_repeats = st.slider("Repetitions per interception level", 3, 30, 3, 1)
+st.caption("Free-tier-friendly defaults: 256 signals and 3 repeats. Increase these for longer research runs when CPU capacity allows.")
 if st.button("Run Eve sweep (0%–100%)"):
-    from bb84.experiments import run_eve_sweep
-
     with st.spinner("Running repeated BB84 experiments..."):
-        frame = run_eve_sweep(
-            n_bits=min(max(n_bits, 1024), 2048),
+        frame = _cached_eve_sweep(
+            n_bits=min(n_bits, 512),
             repeats=sweep_repeats,
             seed=int(seed),
-            bit_flip_probability=bit_noise,
-            phase_flip_probability=phase_noise,
+            bit_noise=bit_noise,
+            phase_noise=phase_noise,
         )
     st.session_state["sweep"] = frame
 
