@@ -64,6 +64,8 @@ def test_eve_sweep_reports_confidence_intervals():
 def test_eve_sweep_requires_repeats_for_variability():
     with pytest.raises(ValueError):
         run_eve_sweep(n_bits=32, repeats=1)
+    with pytest.raises(ValueError):
+        run_eve_sweep(n_bits=32, repeats=31)
 
 
 def test_secure_mode_uses_os_randomness_without_visual_source():
