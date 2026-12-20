@@ -241,8 +241,50 @@ if "sweep" in st.session_state:
     )
 
 st.divider()
+st.markdown("### 4. Repeated visual-input comparison")
+st.write("Compare independent hybrid-mode trials using operating-system entropy alone against trials that also receive the same uploaded visual digest.")
+if visual_digest is None:
+    st.info("Upload image frames, capture a camera snapshot, or select a recorded clip above to enable this experiment.")
+else:
+    visual_repeats = st.slider("Trials per visual-input condition", 2, 20, 5, 1)
+    if st.button("Run visual-input comparison"):
+        from bb84.experiments import run_visual_input_comparison
+        with st.spinner("Running OS-only and visual-assisted hybrid trials..."):
+            comparison = run_visual_input_comparison(
+                visual_digest=visual_digest,
+                n_bits=min(n_bits, 512),
+                repeats=visual_repeats,
+                eve_probability=eve,
+                bit_flip_probability=bit_noise,
+                phase_flip_probability=phase_noise,
+            )
+        st.session_state["visual_comparison"] = comparison
+
+if "visual_comparison" in st.session_state:
+    comparison = st.session_state["visual_comparison"]
+    summary = comparison.groupby("condition").agg(
+        trials=("trial", "count"),
+        mean_sample_qber=("sample_qber", "mean"),
+        sd_sample_qber=("sample_qber", "std"),
+        mean_sifted_bits=("sifted_bits", "mean"),
+        mean_candidate_key_bits=("candidate_key_bits", "mean"),
+    ).reset_index()
+    st.dataframe(summary, use_container_width=True, hide_index=True)
+    fig, ax = plt.subplots()
+    for condition, group in comparison.groupby("condition"):
+        ax.plot(group["trial"], group["sample_qber"] * 100, marker="o", label=condition)
+    ax.set(xlabel="Trial", ylabel="Sample QBER (%)", title="Repeated BB84 runs by randomness-input condition")
+    ax.grid(alpha=0.25)
+    ax.legend()
+    st.pyplot(fig)
+    plt.close(fig)
+    st.dataframe(comparison, use_container_width=True, hide_index=True)
+    st.download_button("Download visual-input comparison (CSV)", data=comparison.to_csv(index=False).encode("utf-8"), file_name="q-cryptonix-visual-input-comparison.csv", mime="text/csv")
+    st.caption("Each run obtains fresh OS entropy. This is an exploratory comparison of simulator outputs, not a controlled test of entropy contribution, a min-entropy estimate, or evidence of improved cryptographic security.")
+
+st.divider()
 st.markdown("""
-### 4. How to interpret this research lab
+### 5. How to interpret this research lab
 1. Alice prepares random bits in the Z or X basis.
 2. Eve may intercept a signal, measure in a random basis and resend a new state.
 3. Bob measures in a randomly selected basis.
