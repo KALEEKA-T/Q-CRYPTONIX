@@ -4,7 +4,7 @@ from __future__ import annotations
 import streamlit as st
 
 st.set_page_config(
-    page_title="Q-Cryptonix | Quantum Security Research Lab",
+    page_title="Q-CRYPTONIX | Quantum Security Research Lab",
     page_icon="🔐",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -19,9 +19,6 @@ pages = [
     st.Page("pages/5_Protocol_Methodology.py", title="Protocol & Methodology", icon="📘"),
 ]
 
-# Register every page explicitly. This avoids runtime PageNotFound errors
-# when navigating from Streamlit Community Cloud.
-# The sidebar navigation is rendered once, manually, below the project branding.
-# This avoids Streamlit's automatic navigation appearing above the brand.
+# Hide Streamlit's native menu; the shared branded sidebar renders the single menu.
 navigation = st.navigation(pages, position="hidden")
 navigation.run()
