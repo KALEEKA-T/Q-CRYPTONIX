@@ -12,6 +12,8 @@ import numpy as np
 from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
 
+from .entropy import HybridCryptoRandom
+
 Basis = Literal["Z", "X"]
 
 
@@ -29,6 +31,8 @@ class BB84Result:
     phase_flip_probability: float
     detected_errors: int
     security_status: str
+    randomness_mode: str = "research"
+    visual_entropy_used: bool = False
 
     @property
     def final_key_length(self) -> int:
@@ -42,7 +46,7 @@ def _measurement_circuit(
     bit: int,
     preparation_basis: Basis,
     measurement_basis: Basis,
-    rng: np.random.Generator,
+    rng,
     bit_flip_probability: float = 0.0,
     phase_flip_probability: float = 0.0,
 ) -> QuantumCircuit:
@@ -81,8 +85,16 @@ def simulate_bb84(
     phase_flip_probability: float = 0.0,
     seed: int | None = None,
     sample_fraction: float = 0.20,
+    randomness_mode: Literal["research", "secure"] = "research",
+    visual_entropy_digest: bytes | None = None,
 ) -> BB84Result:
-    """Run BB84 with optional intercept-resend and sample-based QBER estimation."""
+    """Run BB84 in reproducible research mode or OS-seeded hybrid secure mode.
+
+    Research mode uses NumPy's seeded generator for repeatable experiments.
+    Secure mode uses an HMAC-SHA-256 counter stream keyed from mandatory OS
+    entropy and optional supplemental visual entropy. It is educational and
+    has not been independently validated or certified as a DRBG.
+    """
     probabilities = {
         "eve_probability": eve_probability,
         "bit_flip_probability": bit_flip_probability,
@@ -96,9 +108,18 @@ def simulate_bb84(
         raise ValueError("sample_fraction must be greater than 0.")
     if n_bits < 2:
         raise ValueError("n_bits must be at least 2.")
+    if randomness_mode not in ("research", "secure"):
+        raise ValueError("randomness_mode must be 'research' or 'secure'.")
+    if randomness_mode == "research" and visual_entropy_digest is not None:
+        raise ValueError("Visual entropy is only accepted in secure mode.")
 
-    rng = np.random.default_rng(seed)
-    simulator = AerSimulator()
+    if randomness_mode == "research":
+        rng = np.random.default_rng(seed)
+        aer_seed = int(seed or 0)
+    else:
+        rng = HybridCryptoRandom(visual_entropy_digest)
+        aer_seed = int(rng.integers(0, 2**31 - 1))
+
     alice_bits = rng.integers(0, 2, size=n_bits)
     alice_bases = rng.choice(["Z", "X"], size=n_bits)
     bob_bases = rng.choice(["Z", "X"], size=n_bits)
@@ -112,7 +133,7 @@ def simulate_bb84(
         )
         for i in eve_indices
     ]
-    eve_outcomes = _run_batch(simulator, eve_circuits, seed or 0)
+    eve_outcomes = _run_batch(AerSimulator(), eve_circuits, aer_seed)
     eve_results = dict(zip(eve_indices, eve_outcomes))
 
     bob_circuits = []
@@ -133,7 +154,8 @@ def simulate_bb84(
                 phase_flip_probability,
             )
         )
-    bob_outcomes = _run_batch(simulator, bob_circuits, (seed or 0) + 1)
+    bob_seed = int(rng.integers(0, 2**31 - 1)) if randomness_mode == "secure" else aer_seed + 1
+    bob_outcomes = _run_batch(AerSimulator(), bob_circuits, bob_seed)
 
     sift_indices = np.flatnonzero(alice_bases == bob_bases).tolist()
     alice_sifted = [int(alice_bits[i]) for i in sift_indices]
@@ -144,7 +166,8 @@ def simulate_bb84(
         return BB84Result(
             n_bits, sifted_count, sifted_count, "", "", 0.0,
             eve_probability, bit_flip_probability, phase_flip_probability,
-            0, "INSUFFICIENT DATA — RUN MORE SIGNALS"
+            0, "INSUFFICIENT DATA — RUN MORE SIGNALS",
+            randomness_mode, visual_entropy_digest is not None,
         )
 
     sample_size = min(
@@ -178,4 +201,6 @@ def simulate_bb84(
         phase_flip_probability=phase_flip_probability,
         detected_errors=sample_errors,
         security_status=status,
+        randomness_mode=randomness_mode,
+        visual_entropy_used=visual_entropy_digest is not None,
     )
