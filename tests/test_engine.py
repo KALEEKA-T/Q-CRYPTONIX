@@ -16,6 +16,8 @@ def test_no_eve_ideal_channel_has_matching_candidate_keys():
     assert result.sifted_count > 0
     assert result.alice_key == result.bob_key
     assert result.qber == 0.0
+    assert result.simulator_qber == 0.0
+    assert result.qber_ci_low <= result.qber <= result.qber_ci_high
 
 
 def test_sample_is_removed_from_candidate_key():
@@ -26,12 +28,14 @@ def test_sample_is_removed_from_candidate_key():
 
 def test_full_intercept_resend_produces_elevated_errors_statistically():
     result = simulate_bb84(n_bits=4096, eve_probability=1.0, seed=42)
-    assert 0.12 <= result.qber <= 0.38
+    assert 0.12 <= result.simulator_qber <= 0.38
 
 
 @pytest.mark.parametrize("kwargs", [
     {"n_bits": 1},
+    {"n_bits": 2.5},
     {"eve_probability": 1.1},
+    {"eve_probability": float("nan")},
     {"bit_flip_probability": -0.1},
     {"phase_flip_probability": 2.0},
     {"sample_fraction": 0.0},
@@ -41,10 +45,25 @@ def test_invalid_parameters_are_rejected(kwargs):
         simulate_bb84(**kwargs)
 
 
-def test_eve_sweep_shape():
-    frame = run_eve_sweep(n_bits=32, repeats=1, probabilities=(0.0, 1.0))
-    assert list(frame.columns) == ["eve_probability", "mean_qber", "min_qber", "max_qber", "repeats"]
+def test_eve_sweep_reports_confidence_intervals():
+    frame = run_eve_sweep(n_bits=64, repeats=3, probabilities=(0.0, 1.0))
+    assert list(frame.columns) == [
+        "eve_probability",
+        "mean_qber",
+        "qber_std",
+        "ci95_low",
+        "ci95_high",
+        "mean_simulator_qber",
+        "repeats",
+    ]
     assert len(frame) == 2
+    assert (frame["ci95_low"] <= frame["mean_qber"]).all()
+    assert (frame["ci95_high"] >= frame["mean_qber"]).all()
+
+
+def test_eve_sweep_requires_repeats_for_variability():
+    with pytest.raises(ValueError):
+        run_eve_sweep(n_bits=32, repeats=1)
 
 
 def test_secure_mode_uses_os_randomness_without_visual_source():
