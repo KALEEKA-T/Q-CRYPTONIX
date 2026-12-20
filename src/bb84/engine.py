@@ -17,6 +17,10 @@ from .entropy import HybridCryptoRandom
 
 Basis = Literal["Z", "X"]
 
+# Reuse one single-threaded Aer backend instead of repeatedly creating native
+# simulator instances during sweeps. This reduces startup overhead and CPU fan-out.
+_AER_SIMULATOR = AerSimulator(max_parallel_threads=1, max_parallel_experiments=1)
+
 
 @dataclass(frozen=True)
 class BB84Result:
@@ -155,7 +159,7 @@ def simulate_bb84(
         _measurement_circuit(int(alice_bits[i]), str(alice_bases[i]), str(eve_bases[i]), rng)
         for i in eve_indices
     ]
-    eve_outcomes = _run_batch(AerSimulator(), eve_circuits, aer_seed)
+    eve_outcomes = _run_batch(_AER_SIMULATOR, eve_circuits, aer_seed)
     eve_results = dict(zip(eve_indices, eve_outcomes))
 
     bob_circuits = []
@@ -177,7 +181,7 @@ def simulate_bb84(
             )
         )
     bob_seed = int(rng.integers(0, 2**31 - 1)) if randomness_mode == "hybrid" else aer_seed + 1
-    bob_outcomes = _run_batch(AerSimulator(), bob_circuits, bob_seed)
+    bob_outcomes = _run_batch(_AER_SIMULATOR, bob_circuits, bob_seed)
 
     sift_indices = np.flatnonzero(alice_bases == bob_bases).tolist()
     alice_sifted = [int(alice_bits[i]) for i in sift_indices]
