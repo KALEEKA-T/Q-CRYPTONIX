@@ -21,5 +21,7 @@ pages = [
 
 # Register every page explicitly. This avoids runtime PageNotFound errors
 # when navigating from Streamlit Community Cloud.
-navigation = st.navigation(pages, position="sidebar")
+# The sidebar navigation is rendered once, manually, below the project branding.
+# This avoids Streamlit's automatic navigation appearing above the brand.
+navigation = st.navigation(pages, position="hidden")
 navigation.run()
