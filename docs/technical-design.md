@@ -57,6 +57,9 @@ The comparison measures simulation behavior and reproducibility. It does not est
 - Transmissions: signals sent by Alice.
 - Sifted count: positions where Alice and Bob chose the same basis.
 - Sample QBER: mismatches in the publicly disclosed sample divided by sample size.
+- Sample-QBER interval: 95% Wilson score interval for the observed binomial error proportion.
+- Simulator-only QBER: mismatches over all sifted bits, exposed only as a simulation oracle/diagnostic; not protocol-visible in a real QKD link.
+- Eve sweep interval: normal-approximation 95% confidence interval for the mean sample QBER across repeated seeded trials.
 - Candidate key length: sifted bits remaining after removing the disclosed sample.
 - Security indicator: flags sample QBER at or above the 11% asymptotic reference for investigation. This is not a proof of security or a universal threshold.
 - Visual diagnostics: processed frame count, duplicate-frame fraction, empirical byte-frequency entropy and unique-byte fraction.
