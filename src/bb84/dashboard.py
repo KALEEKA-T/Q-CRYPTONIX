@@ -37,14 +37,26 @@ def apply_branding(active: str) -> None:
         unsafe_allow_html=True,
     )
     with st.sidebar:
+        # Keep the project identity above the only navigation list.
         st.markdown("## 🔐 Q-CRYPTONIX")
         st.caption("QUANTUM SECURITY RESEARCH LAB")
+        st.divider()
+        st.markdown("**Research navigation**")
+        pages = [
+            ("🏠", "Home", "pages/0_Home.py"),
+            ("🔐", "BB84 Simulator", "pages/1_BB84_Simulator.py"),
+            ("🎞️", "Visual Entropy Lab", "pages/2_Visual_Entropy_Lab.py"),
+            ("🛡️", "Eve Attack Lab", "pages/3_Eve_Attack_Lab.py"),
+            ("📊", "Statistical Research", "pages/4_Statistical_Research.py"),
+            ("📘", "Protocol & Methodology", "pages/5_Protocol_Methodology.py"),
+        ]
+        for icon, label, page in pages:
+            st.page_link(page, label=label, icon=icon, use_container_width=True)
         st.divider()
         st.markdown("**Current workspace**")
         st.markdown(active)
         st.caption("BB84 • Qiskit Aer • Statistical analysis")
         st.divider()
-        st.caption("Use the single app navigation menu above to switch workspaces. Each module has its own focused controls and results.")
         st.caption("Educational simulator — not production QKD.")
 
 def page_header(eyebrow: str, title: str, description: str) -> None:
