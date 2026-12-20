@@ -3,6 +3,12 @@
 
 Q-Cryptonix is an educational research platform that simulates the **BB84 quantum key distribution protocol** with Qiskit 2.x and Qiskit Aer. Its Streamlit interface is organized into dedicated workspaces for protocol simulation, visual-input diagnostics, intercept-resend attack analysis, statistical experiments and methodology.
 
+## Live application
+
+**[Launch Q-CRYPTONIX on Streamlit Community Cloud](https://q-cryptonix-hdejlmrxu7wznst3pxugcp.streamlit.app/)**
+
+The live deployment runs the `app.py` entry point from the `main` branch. Open the application to explore the BB84 simulator, visual entropy lab, Eve attack lab, statistical research suite and protocol/methodology pages. The app is an educational simulator; results are not a real-world QKD security certification.
+
 > **Scope:** This is a software simulation for learning and research. It is not a physical QKD link, production key-generation system, certified random-number generator, or security certification.
 
 ## Features
