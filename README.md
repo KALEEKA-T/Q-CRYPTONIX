@@ -27,7 +27,7 @@ Q-Cryptonix is an educational research platform that simulates the **BB84 quantu
 The visual module normalizes image frames, hashes pixel data and inter-frame differences, and reports basic diagnostic statistics. It accepts:
 - a still frame captured with Streamlit's camera widget;
 - one or more uploaded image frames;
-- recorded footage (sampled up to 120 frames through OpenCV).
+- recorded footage (sampled up to 120 frames through PyAV).
 
 The resulting SHA-256 digest is **supplemental input only**. The hybrid generator always obtains fresh key material from the operating system; visual footage cannot replace operating-system entropy. The displayed byte-frequency entropy is not a min-entropy estimate and must not be interpreted as a quantity of cryptographic entropy. Camera noise, compression, repeated frames, scene predictability and adversarially chosen footage can all reduce unpredictability.
 
@@ -53,7 +53,7 @@ Q-CRYPTONIX/
 
 ## Technology
 
-Python 3.11/3.12 · Qiskit 2.x · Qiskit Aer · NumPy · Pandas · Matplotlib · Streamlit · Pillow · OpenCV · pytest
+Python 3.11/3.12 · Qiskit 2.x · Qiskit Aer · NumPy · Pandas · Matplotlib · Streamlit · Pillow · PyAV · pytest
 
 ## Run locally (Windows PowerShell)
 
