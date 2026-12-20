@@ -65,4 +65,5 @@ def nav_card(number: str, title: str, description: str, tag: str, page: str) -> 
         f'<h3>{title}</h3><p>{description}</p><span class="qc-tag">{tag}</span></div>',
         unsafe_allow_html=True,
     )
-    st.page_link(page, label=f"Open {title} →", use_container_width=True)
+    if st.button(f"Open {title}  →", key=f"open_{number}_{title}", use_container_width=True):
+        st.switch_page(page)
