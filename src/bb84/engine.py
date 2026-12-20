@@ -1,11 +1,9 @@
 """BB84 protocol simulation using Qiskit Aer.
 
-This educational simulator models single-photon polarization states with qubits.
-Each transmission is executed by Aer; Eve's intercept and resend are represented
-as two measurement/preparation stages because an intercepted photon is measured
-before Eve prepares a replacement state.
+Educational model: individual qubits are prepared and measured with Qiskit Aer.
+The simulator models random-basis intercept/resend and stochastic Pauli X/Z
+channel events. It is not a physical QKD implementation or security proof.
 """
-
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
@@ -20,15 +18,15 @@ Basis = Literal["Z", "X"]
 
 @dataclass(frozen=True)
 class BB84Result:
-    """Results from one BB84 run.
+    """One BB84 run. QBER is estimated from a disclosed sample.
 
-    qber is measured across all sifted bits in this simulation. A real protocol
-    estimates QBER from a publicly disclosed random sample and discards that
-    sample before using the remaining key.
+    The disclosed sample is excluded from alice_key and bob_key. This models
+    the educational outline of parameter estimation; it is not finite-key
+    security analysis or authenticated key reconciliation.
     """
-
     transmissions: int
     sifted_count: int
+    qber_sample_size: int
     alice_key: str
     bob_key: str
     qber: float
@@ -38,13 +36,15 @@ class BB84Result:
     detected_errors: int
     security_status: str
 
+    @property
+    def final_key_length(self) -> int:
+        return len(self.alice_key)
+
     def to_dict(self) -> dict:
-        """Return a JSON-serializable representation."""
-        return asdict(self)
+        return asdict(self) | {"final_key_length": self.final_key_length}
 
 
 def _prepare(circuit: QuantumCircuit, bit: int, basis: Basis) -> None:
-    """Encode bit 0/1 in the computational (Z) or Hadamard (X) basis."""
     if bit not in (0, 1):
         raise ValueError("A BB84 bit must be 0 or 1.")
     if bit:
@@ -53,24 +53,24 @@ def _prepare(circuit: QuantumCircuit, bit: int, basis: Basis) -> None:
         circuit.h(0)
 
 
-def _aer_measure(bit: int, preparation_basis: Basis, measurement_basis: Basis,
-                 rng: np.random.Generator, bit_flip_probability: float,
-                 phase_flip_probability: float, simulator: AerSimulator) -> int:
-    """Prepare, optionally apply Pauli channel errors, and measure one qubit."""
+def _aer_measure(
+    bit: int,
+    preparation_basis: Basis,
+    measurement_basis: Basis,
+    rng: np.random.Generator,
+    bit_flip_probability: float,
+    phase_flip_probability: float,
+    simulator: AerSimulator,
+) -> int:
     circuit = QuantumCircuit(1, 1)
     _prepare(circuit, bit, preparation_basis)
-
-    # A simple Pauli channel: independent stochastic X and Z errors.
-    # These are explicit channel events, not hardware-calibrated noise.
     if rng.random() < bit_flip_probability:
         circuit.x(0)
     if rng.random() < phase_flip_probability:
         circuit.z(0)
-
     if measurement_basis == "X":
         circuit.h(0)
     circuit.measure(0, 0)
-
     counts = simulator.run(circuit, shots=1).result().get_counts()
     return int(next(iter(counts)))
 
@@ -81,53 +81,38 @@ def simulate_bb84(
     bit_flip_probability: float = 0.0,
     phase_flip_probability: float = 0.0,
     seed: int | None = None,
+    sample_fraction: float = 0.20,
 ) -> BB84Result:
-    """Run a BB84 experiment with optional intercept-resend Eve and Pauli noise.
-
-    Args:
-        n_bits: Number of quantum signals sent by Alice.
-        eve_probability: Probability that Eve intercepts each signal (0..1).
-        bit_flip_probability: Per-signal probability of a Pauli-X channel error.
-        phase_flip_probability: Per-signal probability of a Pauli-Z channel error.
-        seed: Optional seed for reproducible classical randomness.
-
-    Note:
-        Qiskit Aer executes the quantum preparation and measurement circuits.
-        Classical randomness controls bit/basis generation, Eve's selection,
-        and the illustrative Pauli-channel event sampling.
-    """
+    """Run BB84 and estimate QBER from a random sample of sifted positions."""
     probabilities = {
         "eve_probability": eve_probability,
         "bit_flip_probability": bit_flip_probability,
         "phase_flip_probability": phase_flip_probability,
+        "sample_fraction": sample_fraction,
     }
     for name, value in probabilities.items():
         if not 0.0 <= value <= 1.0:
             raise ValueError(f"{name} must be between 0 and 1.")
-    if n_bits < 1:
-        raise ValueError("n_bits must be at least 1.")
+    if sample_fraction <= 0.0:
+        raise ValueError("sample_fraction must be greater than 0.")
+    if n_bits < 2:
+        raise ValueError("n_bits must be at least 2.")
 
     rng = np.random.default_rng(seed)
     simulator = AerSimulator()
-
     alice_bits = rng.integers(0, 2, size=n_bits)
     alice_bases = rng.choice(["Z", "X"], size=n_bits)
     bob_bases = rng.choice(["Z", "X"], size=n_bits)
-
     alice_sifted: list[int] = []
     bob_sifted: list[int] = []
 
-    for index in range(n_bits):
-        bit = int(alice_bits[index])
-        alice_basis: Basis = str(alice_bases[index])  # type: ignore[assignment]
-        bob_basis: Basis = str(bob_bases[index])  # type: ignore[assignment]
-
+    for i in range(n_bits):
+        bit = int(alice_bits[i])
+        alice_basis: Basis = str(alice_bases[i])  # type: ignore[assignment]
+        bob_basis: Basis = str(bob_bases[i])  # type: ignore[assignment]
         if rng.random() < eve_probability:
             eve_basis: Basis = str(rng.choice(["Z", "X"]))  # type: ignore[assignment]
-            eve_bit = _aer_measure(
-                bit, alice_basis, eve_basis, rng, 0.0, 0.0, simulator
-            )
-            # Eve resends a freshly prepared state in the basis she measured.
+            eve_bit = _aer_measure(bit, alice_basis, eve_basis, rng, 0.0, 0.0, simulator)
             bob_bit = _aer_measure(
                 eve_bit, eve_basis, bob_basis, rng,
                 bit_flip_probability, phase_flip_probability, simulator
@@ -137,33 +122,42 @@ def simulate_bb84(
                 bit, alice_basis, bob_basis, rng,
                 bit_flip_probability, phase_flip_probability, simulator
             )
-
         if alice_basis == bob_basis:
             alice_sifted.append(bit)
             bob_sifted.append(bob_bit)
 
     sifted_count = len(alice_sifted)
-    errors = sum(a != b for a, b in zip(alice_sifted, bob_sifted))
-    qber = errors / sifted_count if sifted_count else 0.0
+    if sifted_count < 2:
+        return BB84Result(
+            n_bits, sifted_count, sifted_count, "", "", 0.0,
+            eve_probability, bit_flip_probability, phase_flip_probability,
+            0, "INSUFFICIENT DATA — RUN MORE SIGNALS"
+        )
 
-    # 11% is shown only as an educational asymptotic reference point, not a
-    # universal security guarantee or a finite-key security proof.
-    if sifted_count == 0:
-        status = "INSUFFICIENT DATA"
-    elif qber >= 0.11:
-        status = "ELEVATED ERROR RATE — INVESTIGATE CHANNEL"
+    sample_size = min(sifted_count - 1, max(1, int(round(sifted_count * sample_fraction))))
+    sample_indices = set(rng.choice(sifted_count, size=sample_size, replace=False).tolist())
+    sample_errors = sum(
+        alice_sifted[i] != bob_sifted[i] for i in sample_indices
+    )
+    qber = sample_errors / sample_size
+    remaining_a = [v for i, v in enumerate(alice_sifted) if i not in sample_indices]
+    remaining_b = [v for i, v in enumerate(bob_sifted) if i not in sample_indices]
+
+    if qber >= 0.11:
+        status = "ELEVATED SAMPLE QBER — ABORT / INVESTIGATE"
     else:
         status = "BELOW 11% REFERENCE — NOT A SECURITY PROOF"
 
     return BB84Result(
         transmissions=n_bits,
         sifted_count=sifted_count,
-        alice_key="".join(map(str, alice_sifted)),
-        bob_key="".join(map(str, bob_sifted)),
+        qber_sample_size=sample_size,
+        alice_key="".join(map(str, remaining_a)),
+        bob_key="".join(map(str, remaining_b)),
         qber=qber,
         eve_probability=eve_probability,
         bit_flip_probability=bit_flip_probability,
         phase_flip_probability=phase_flip_probability,
-        detected_errors=errors,
+        detected_errors=sample_errors,
         security_status=status,
     )
