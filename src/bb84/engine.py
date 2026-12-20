@@ -51,7 +51,12 @@ def _wilson_interval(errors: int, trials: int, z: float = 1.96) -> tuple[float, 
     """Return a 95% Wilson score interval for a binomial error proportion."""
     if trials <= 0:
         return 0.0, 1.0
-    p_hat = errors / trials
+    if errors == 0:
+        p_hat = 0.0
+    elif errors == trials:
+        p_hat = 1.0
+    else:
+        p_hat = errors / trials
     z2 = z * z
     denominator = 1.0 + z2 / trials
     centre = (p_hat + z2 / (2 * trials)) / denominator
@@ -60,7 +65,9 @@ def _wilson_interval(errors: int, trials: int, z: float = 1.96) -> tuple[float, 
         * math.sqrt((p_hat * (1 - p_hat) / trials) + z2 / (4 * trials * trials))
         / denominator
     )
-    return max(0.0, centre - margin), min(1.0, centre + margin)
+    lower = 0.0 if errors == 0 else max(0.0, centre - margin)
+    upper = 1.0 if errors == trials else min(1.0, centre + margin)
+    return lower, upper
 
 
 def _measurement_circuit(
