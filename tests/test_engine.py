@@ -137,3 +137,53 @@ def test_visual_input_comparison_rejects_invalid_parameters(kwargs):
 
     with pytest.raises(ValueError):
         run_visual_input_comparison(**kwargs)
+
+
+def test_three_condition_visual_comparison_has_three_conditions_and_fresh_os_entropy():
+    from bb84.experiments import run_three_condition_visual_comparison
+
+    frame = run_three_condition_visual_comparison(
+        recorded_video_digest=b"recorded-video-digest",
+        live_camera_digest=b"live-camera-digest",
+        n_bits=64,
+        repeats=2,
+    )
+    assert len(frame) == 6
+    assert set(frame["condition"]) == {
+        "OS entropy only",
+        "Recorded video + OS entropy",
+        "Live camera + OS entropy",
+    }
+    assert frame.groupby("condition").size().to_dict() == {
+        "OS entropy only": 2,
+        "Recorded video + OS entropy": 2,
+        "Live camera + OS entropy": 2,
+    }
+    assert not frame.loc[frame["condition"] == "OS entropy only", "visual_input_used"].any()
+    assert frame.loc[frame["condition"] == "Recorded video + OS entropy", "visual_input_used"].all()
+    assert frame.loc[frame["condition"] == "Live camera + OS entropy", "visual_input_used"].all()
+
+
+def test_three_condition_summary_reports_mean_and_confidence_interval():
+    from bb84.experiments import run_three_condition_visual_comparison, summarize_three_condition_comparison
+
+    raw = run_three_condition_visual_comparison(
+        recorded_video_digest=b"recorded",
+        live_camera_digest=b"camera",
+        n_bits=64,
+        repeats=3,
+    )
+    summary = summarize_three_condition_comparison(raw)
+    assert len(summary) == 3
+    assert (summary["ci95_low"] <= summary["mean_sample_qber"]).all()
+    assert (summary["ci95_high"] >= summary["mean_sample_qber"]).all()
+    assert (summary["trials"] == 3).all()
+
+
+def test_three_condition_comparison_requires_both_visual_sources():
+    from bb84.experiments import run_three_condition_visual_comparison
+
+    with pytest.raises(ValueError):
+        run_three_condition_visual_comparison(b"", b"camera", repeats=2)
+    with pytest.raises(ValueError):
+        run_three_condition_visual_comparison(b"video", b"", repeats=2)
