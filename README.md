@@ -119,3 +119,8 @@ This implementation does not include authenticated classical communication, info
 ## License
 
 No license is declared in this repository. Unless a license is added, standard copyright restrictions apply.
+
+
+### Repeated visual-input comparison
+
+When an image, camera snapshot, or recorded clip has been processed, the dashboard can run repeated hybrid-mode trials under two conditions: (1) operating-system entropy only and (2) operating-system entropy plus the same visual digest as supplemental input. It reports each trial's sampled QBER, simulator-only QBER, sifted-bit count and candidate-key length, with a descriptive summary and CSV export. Every trial still obtains fresh operating-system entropy. This is an exploratory application-level comparison, not a controlled entropy-source experiment, a min-entropy estimate, or evidence that visual input improves cryptographic security.
