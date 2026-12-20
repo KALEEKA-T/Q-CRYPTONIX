@@ -1,7 +1,33 @@
-"""Shared visual system for the Q-Cryptonix Streamlit pages."""
+"""Shared visual system and single navigation menu for Q-Cryptonix."""
 from __future__ import annotations
 
 import streamlit as st
+
+# Keep the same Page objects for navigation registration and every page link.
+PAGES = {
+    "home": st.Page("pages/0_Home.py", title="Home", icon="🏠", default=True),
+    "simulator": st.Page("pages/1_BB84_Simulator.py", title="BB84 Simulator", icon="🔐"),
+    "visual": st.Page("pages/2_Visual_Entropy_Lab.py", title="Visual Entropy Lab", icon="🎞️"),
+    "eve": st.Page("pages/3_Eve_Attack_Lab.py", title="Eve Attack Lab", icon="🛡️"),
+    "research": st.Page("pages/4_Statistical_Research.py", title="Statistical Research", icon="📊"),
+    "methodology": st.Page("pages/5_Protocol_Methodology.py", title="Protocol & Methodology", icon="📘"),
+}
+PATH_TO_KEY = {
+    "pages/0_Home.py": "home",
+    "pages/1_BB84_Simulator.py": "simulator",
+    "pages/2_Visual_Entropy_Lab.py": "visual",
+    "pages/3_Eve_Attack_Lab.py": "eve",
+    "pages/4_Statistical_Research.py": "research",
+    "pages/5_Protocol_Methodology.py": "methodology",
+}
+
+
+def registered_pages():
+    return list(PAGES.values())
+
+
+def _page_for(key: str):
+    return PAGES[key]
 
 
 def apply_branding(active: str) -> None:
@@ -37,30 +63,20 @@ def apply_branding(active: str) -> None:
         unsafe_allow_html=True,
     )
     with st.sidebar:
-        # Keep the project identity above the only navigation list.
         st.markdown("## 🔐 Q-CRYPTONIX")
         st.caption("QUANTUM SECURITY RESEARCH LAB")
         st.divider()
-        st.markdown("**Research navigation**")
-        pages = [
-            ("🏠", "Home", "pages/0_Home.py"),
-            ("🔐", "BB84 Simulator", "pages/1_BB84_Simulator.py"),
-            ("🎞️", "Visual Entropy Lab", "pages/2_Visual_Entropy_Lab.py"),
-            ("🛡️", "Eve Attack Lab", "pages/3_Eve_Attack_Lab.py"),
-            ("📊", "Statistical Research", "pages/4_Statistical_Research.py"),
-            ("📘", "Protocol & Methodology", "pages/5_Protocol_Methodology.py"),
-        ]
-        for icon, label, page in pages:
-            st.page_link(page, label=label, icon=icon, use_container_width=True)
+        for key in ("home", "simulator", "visual", "eve", "research", "methodology"):
+            page = PAGES[key]
+            st.page_link(page, label=page.title, icon=page.icon, use_container_width=True)
         st.divider()
-        st.markdown("**Current workspace**")
-        st.markdown(active)
+        st.caption(f"CURRENT WORKSPACE · {active}")
         st.caption("BB84 • Qiskit Aer • Statistical analysis")
-        st.divider()
         st.caption("Educational simulator — not production QKD.")
 
+
 def page_header(eyebrow: str, title: str, description: str) -> None:
-    st.page_link("pages/0_Home.py", label="← Back to research overview", icon="🏠")
+    st.page_link(PAGES["home"], label="← Back to research overview", icon="🏠")
     st.markdown(f'<div class="qc-eyebrow">{eyebrow}</div>', unsafe_allow_html=True)
     st.title(title)
     st.markdown(description)
@@ -72,4 +88,5 @@ def nav_card(number: str, title: str, description: str, tag: str, page: str) -> 
         f'<h3>{title}</h3><p>{description}</p><span class="qc-tag">{tag}</span></div>',
         unsafe_allow_html=True,
     )
-    st.page_link(page, label=f"Open {title}  →", use_container_width=True)
+    key = PATH_TO_KEY[page]
+    st.page_link(PAGES[key], label=f"Open {title}  →", use_container_width=True)
