@@ -1,6 +1,9 @@
-import pytest
+from io import BytesIO
 
-from bb84 import simulate_bb84
+import pytest
+from PIL import Image
+
+from bb84 import analyse_image_uploads, simulate_bb84
 from bb84.experiments import run_eve_sweep
 
 
@@ -42,3 +45,43 @@ def test_eve_sweep_shape():
     frame = run_eve_sweep(n_bits=32, repeats=1, probabilities=(0.0, 1.0))
     assert list(frame.columns) == ["eve_probability", "mean_qber", "min_qber", "max_qber", "repeats"]
     assert len(frame) == 2
+
+
+def test_secure_mode_uses_os_randomness_without_visual_source():
+    result = simulate_bb84(n_bits=64, randomness_mode="secure")
+    assert result.randomness_mode == "secure"
+    assert result.visual_entropy_used is False
+
+
+def test_secure_mode_accepts_supplemental_visual_digest():
+    result = simulate_bb84(
+        n_bits=64,
+        randomness_mode="secure",
+        visual_entropy_digest=b"sample-visual-entropy-digest",
+    )
+    assert result.randomness_mode == "secure"
+    assert result.visual_entropy_used is True
+
+
+def test_visual_image_ingestion_reports_frames_and_digest():
+    payloads = []
+    for colour in ("red", "blue"):
+        image = Image.new("RGB", (32, 32), colour)
+        buffer = BytesIO()
+        image.save(buffer, format="PNG")
+        payloads.append(buffer.getvalue())
+
+    digest, report = analyse_image_uploads(payloads)
+    assert len(digest) == 32
+    assert report.frames_processed == 2
+    assert report.bytes_processed > 0
+    assert 0.0 <= report.duplicate_frame_fraction <= 1.0
+
+
+def test_visual_entropy_is_rejected_in_research_mode():
+    with pytest.raises(ValueError):
+        simulate_bb84(
+            n_bits=32,
+            randomness_mode="research",
+            visual_entropy_digest=b"not-allowed-here",
+        )
