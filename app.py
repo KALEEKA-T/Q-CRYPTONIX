@@ -55,9 +55,20 @@ with left:
         key="visual_images",
     )
 with right:
+    bundled_clips = {
+        "Do not use a bundled clip": None,
+        "Wikimedia lava lamp clip 01 (55 seconds)": "Lava_lamp_(oT)_01_ies.ogv",
+        "Wikimedia lava lamp clip 02 (1 minute 42 seconds)": "Lava_lamp_(oT)_02_ies.ogv",
+        "Wikimedia lava lamp clip 05 (3 minutes 48 seconds)": "Lava_lamp_(oT)_05_ies.ogv",
+    }
+    bundled_choice = st.selectbox(
+        "Test with a repository lava-lamp dataset",
+        options=list(bundled_clips),
+        help="Uses the attributed Wikimedia Commons benchmark clips committed in datasets/lava_lamp/raw. Recorded footage is for repeatable research, not fresh live entropy.",
+    )
     video_file = st.file_uploader(
-        "Or upload recorded footage",
-        type=["mp4", "mov", "avi", "mkv"],
+        "Or upload your own recorded footage",
+        type=["ogv", "mp4", "mov", "avi", "mkv"],
         accept_multiple_files=False,
         key="visual_video",
     )
@@ -66,7 +77,20 @@ with right:
 visual_digest = None
 visual_report = None
 try:
-    if video_file is not None:
+    bundled_filename = bundled_clips[bundled_choice]
+    bundled_path = (
+        Path(__file__).resolve().parent / "datasets" / "lava_lamp" / "raw" / bundled_filename
+        if bundled_filename
+        else None
+    )
+    if bundled_path is not None:
+        if not bundled_path.is_file():
+            st.error(f"Bundled benchmark file is missing: {bundled_path.name}")
+        else:
+            visual_digest, visual_report = _cached_video_analysis(
+                bundled_path.read_bytes(), bundled_path.name
+            )
+    elif video_file is not None:
         visual_digest, visual_report = _cached_video_analysis(video_file.getvalue(), video_file.name)
     else:
         payloads = [f.getvalue() for f in (image_frames or [])]
