@@ -3,11 +3,9 @@
 
 Q-Cryptonix is an educational research platform that simulates the **BB84 quantum key distribution protocol** with Qiskit 2.x and Qiskit Aer. Its Streamlit interface is organized into dedicated workspaces for protocol simulation, visual-input diagnostics, intercept-resend attack analysis, statistical experiments and methodology.
 
-## Live application
+## Deployment status
 
-**[Launch Q-CRYPTONIX on Streamlit Community Cloud](https://q-cryptonix-hdejlmrxu7wznst3pxugcp.streamlit.app/)**
-
-The live deployment runs the `app.py` entry point from the `main` branch. Open the application to explore the BB84 simulator, visual entropy lab, Eve attack lab, statistical research suite and protocol/methodology pages. The app is an educational simulator; results are not a real-world QKD security certification.
+The project is being prepared for a new cloud deployment. A public demo link will be added here after the replacement deployment has been tested.
 
 > **Scope:** This is a software simulation for learning and research. It is not a physical QKD link, production key-generation system, certified random-number generator, or security certification.
 
@@ -164,10 +162,8 @@ These intervals describe simulator output variability; they do not estimate sour
 
 ## Deployment and verification
 
-- Streamlit Community Cloud entrypoint: `app.py` on the `main` branch.
 - The application uses one registered page list and a single branded sidebar menu. Navigation targets use the same registered Streamlit Page objects to avoid invalid page-switch paths.
 - Statistical tables are rendered as HTML rather than Arrow-backed Streamlit dataframes, avoiding a known failure path seen in the hosted app traceback.
 - GitHub Actions compiles the source, runs the unit suite and starts the Streamlit server for a health-endpoint smoke test.
 - A successful CI run confirms repository-level checks only. Camera permissions, video decoding in the hosted environment and actual browser navigation must still be verified in a browser session.
 
-If Streamlit Community Cloud is configured with an incompatible Python/dependency combination, select Python 3.12 in the app's Advanced settings. Community Cloud's Python version is selected in its deployment settings; a `runtime.txt` file does not override that setting.
