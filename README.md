@@ -5,11 +5,15 @@ Q-Cryptonix is an educational research platform that simulates the **BB84 quantu
 
 ## Deployment status
 
-**Live public demo:** [Open Q-CRYPTONIX](https://q-cryptonix-hdejlmrxu7wznst3pxugcp.streamlit.app/)
+**Primary recruiter demo:** [Open the static Q-CRYPTONIX preview](https://kaleeka-t.github.io/Q-CRYPTONIX/)
 
-The app is deployed from the public `KALEEKA-T/Q-CRYPTONIX` repository, the `main` branch, with `app.py` as its entry point on Streamlit Community Cloud. The demo uses the Community Cloud free tier; no paid service or billing change is required.
+This public browser preview is hosted free on GitHub Pages and has no sleeping application process. It opens without a wake-up step; normal GitHub service outages can still affect access. The preview includes five interactive workspaces and runs in the visitor's browser.
 
-> **Scope:** This is a software simulation for learning and research. It is not a physical QKD link, production key-generation system, certified random-number generator, or security certification.
+**Full Python/Qiskit app:** [Open the Streamlit application](https://q-cryptonix-hdejlmrxu7wznst3pxugcp.streamlit.app/)
+
+The Streamlit app remains deployed from the public `KALEEKA-T/Q-CRYPTONIX` repository (`main`, `app.py`) on the free Community Cloud tier. Streamlit sleeps apps after 12 hours without traffic, so use the static link above when immediate recruiter access matters. No paid service or billing change is required.
+
+> **Preview scope:** The GitHub Pages site is a simplified JavaScript browser model, not the full Qiskit implementation. It is for learning and research, not a physical QKD link, production key-generation system, certified random-number generator, or security certification.
 
 ## Features
 
@@ -161,6 +165,19 @@ The Statistical Research workspace supports a repeated comparison across three c
 Process a recorded clip and capture a camera snapshot in the Visual Entropy Lab during the same browser session. Then open Statistical Research, choose the same signal count and channel settings for every condition, and run 2–30 independent trials per condition (30 is the recommended default). The application exports both trial-level CSV/JSON data and condition-level summaries with 95% Student-t confidence intervals for mean sampled QBER.
 
 These intervals describe simulator output variability; they do not estimate source min-entropy, certify a random-number generator, or demonstrate a cryptographic security improvement. Recorded video is replayable and must not be treated as a trusted entropy source.
+
+## Deploy the static recruiter demo with GitHub Pages
+
+The repository publishes the `demo/` folder through [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages), which supports public repositories on GitHub Free.
+
+- Published URL: [https://kaleeka-t.github.io/Q-CRYPTONIX/](https://kaleeka-t.github.io/Q-CRYPTONIX/)
+- Source: `demo/index.html`
+- Deployment workflow: `.github/workflows/pages-demo.yml`
+- Hosting cost: ₹0/month on the public repository's GitHub Free plan; no secrets or paid services are used.
+
+To enable or reconnect publishing, open **Repository Settings → Pages**, select **GitHub Actions** under **Build and deployment → Source**, then save. The workflow publishes the static files on pushes to `main` that change `demo/` or the Pages workflow. GitHub Pages may take a few minutes to update after a commit.
+
+This page has no always-running Python process to hibernate. Static hosting still depends on GitHub Pages availability and service limits; it is not a 100% uptime guarantee. Keep its scope notice visible: the browser demo is a simplified JavaScript model and does not replace the full Python/Qiskit app.
 
 ## Deploy on Streamlit Community Cloud
 
