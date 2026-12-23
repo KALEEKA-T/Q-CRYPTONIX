@@ -5,7 +5,9 @@ Q-Cryptonix is an educational research platform that simulates the **BB84 quantu
 
 ## Deployment status
 
-The project is being prepared for a new cloud deployment. A public demo link will be added here after the replacement deployment has been tested.
+**Live public demo:** [Open Q-CRYPTONIX](https://q-cryptonix-hdejlmrxu7wznst3pxugcp.streamlit.app/)
+
+The app is deployed from the public `KALEEKA-T/Q-CRYPTONIX` repository, the `main` branch, with `app.py` as its entry point on Streamlit Community Cloud. The demo uses the Community Cloud free tier; no paid service or billing change is required.
 
 > **Scope:** This is a software simulation for learning and research. It is not a physical QKD link, production key-generation system, certified random-number generator, or security certification.
 
@@ -160,10 +162,27 @@ Process a recorded clip and capture a camera snapshot in the Visual Entropy Lab 
 
 These intervals describe simulator output variability; they do not estimate source min-entropy, certify a random-number generator, or demonstrate a cryptographic security improvement. Recorded video is replayable and must not be treated as a trusted entropy source.
 
-## Deployment and verification
+## Deploy on Streamlit Community Cloud
 
-- The application uses one registered page list and a single branded sidebar menu. Navigation targets use the same registered Streamlit Page objects to avoid invalid page-switch paths.
-- Statistical tables are rendered as HTML rather than Arrow-backed Streamlit dataframes, avoiding a known failure path seen in the hosted app traceback.
-- GitHub Actions compiles the source, runs the unit suite and starts the Streamlit server for a health-endpoint smoke test.
-- A successful CI run confirms repository-level checks only. Camera permissions, video decoding in the hosted environment and actual browser navigation must still be verified in a browser session.
+The public demo above is configured with these settings:
+
+- Repository: `KALEEKA-T/Q-CRYPTONIX`
+- Branch: `main`
+- Entrypoint: `app.py`
+- Dependencies: `requirements.txt`
+- Secrets: none required
+
+To create or reconnect the app:
+
+1. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/) with a GitHub account that can read this public repository.
+2. Choose **Create app**, then **Yup, I have an app**.
+3. Select `KALEEKA-T/Q-CRYPTONIX`, branch `main`, and file path `app.py`.
+4. Leave secrets empty and use the free Community Cloud tier. Do not add a payment method or choose a paid upgrade.
+5. Deploy and wait for the health check. New commits to `main` are picked up by the connected app.
+
+Community Cloud can put inactive apps to sleep. The first visitor after inactivity may need to wake the app and wait for startup. Free-tier shared CPU can also be throttled during heavy platform usage, so response time may vary. These are hosting limits; the demo does not use a paid service.
+
+The app uses one registered page list and a single branded sidebar menu. Navigation targets share the same registered Streamlit `Page` objects. GitHub Actions compiles the application, runs the unit suite and smoke-checks the Streamlit health endpoint.
+- The local test suite and live browser checks verify the simulator code and all five workspace routes. Camera access still depends on the visitor's browser permission; uploaded video and camera workflows should be checked with suitable media and a camera-enabled device.
+
 
