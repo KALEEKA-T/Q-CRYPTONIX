@@ -39,6 +39,11 @@ cards = [
     ("06", "Key Distillation Lab", "Estimate how reconciliation leakage and a privacy budget affect candidate-key length.", "POST-PROCESSING", "pages/6_Key_Distillation_Lab.py"),
     ("07", "Channel Characterization", "Vary Pauli bit-flip or phase-flip noise and compare repeated Qiskit channel probes.", "CHANNEL ENGINEERING", "pages/7_Channel_Characterization.py"),
     ("08", "Quantum State Explorer", "Prepare a single-qubit Bloch-sphere state and compare X/Z measurements with Born-rule probabilities.", "QUBIT LAB", "pages/8_Quantum_State_Explorer.py"),
+    ("09", "Bell Correlation Lab", "Measure four entangled analyzer settings in Qiskit Aer and inspect the CHSH value.", "ENTANGLEMENT", "pages/9_Bell_Correlation_Lab.py"),
+    ("10", "Error Reconciliation Lab", "See which block-parity checks reveal errors, what they disclose, and which even-error cases they miss.", "CLASSICAL CHANNEL", "pages/10_Error_Reconciliation_Lab.py"),
+    ("11", "QKD Network Planner", "Sketch a relay path and make intermediate trust assumptions visible.", "ARCHITECTURE", "pages/11_QKD_Network_Planner.py"),
+    ("12", "Randomness Diagnostics", "Inspect bit balance, runs and adjacent pairs in reproducible research streams.", "BITSTREAM LAB", "pages/12_Randomness_Diagnostics.py"),
+    ("13", "Experiment Report Studio", "Gather current lab outputs into portable JSON and CSV research artifacts.", "RESEARCH ARTIFACTS", "pages/13_Experiment_Report_Studio.py"),
 ]
 for start in range(0, len(cards), 2):
     cols = st.columns(2, gap="large")
@@ -51,6 +56,6 @@ st.subheader("Platform status")
 c1, c2, c3 = st.columns(3)
 c1.metric("Protocol", "BB84", help="Bennett–Brassard 1984 quantum key distribution.")
 c2.metric("Simulation engine", "Qiskit Aer", help="Single-qubit circuits executed with Qiskit Aer.")
-c3.metric("Research modules", "8", help="Dedicated workspaces for the project.")
+c3.metric("Research modules", "13", help="Dedicated workspaces for the project.")
 st.info("Research integrity: this application is a software simulator. It is not a physical quantum link, certified random-number generator, finite-key security proof or production key-generation system.")
 
