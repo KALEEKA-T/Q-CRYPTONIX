@@ -74,22 +74,21 @@ Q-CRYPTONIX/
 
 ## Application workspaces
 
-The Streamlit application uses native multipage navigation. Each module opens as its own focused page, while session state shares the processed visual digest and recent experiment results where appropriate:
+The Streamlit application uses native multipage navigation. Each module opens as its own focused page, while session state shares processed visual input and recent experiment results where appropriate:
 
-1. **Research overview** — entry point and module navigation.
-2. **BB84 simulator** — Alice/Bob/Eve controls, channel noise, QBER, confidence interval, candidate-key inspection and JSON export.
-3. **Visual entropy lab** — camera snapshot, image/video ingestion, source diagnostics and report export.
-4. **Eve attack lab** — focused intercept-resend scenario and disturbance chart.
-5. **Statistical research** — repeated Eve sweep, Student-t confidence intervals, visual-input comparison and CSV/JSON exports.
-6. **Protocol & methodology** — BB84 sequence, metric definitions, security assumptions and limitations.
-7. **Key distillation lab** — illustrative reconciliation-leakage and privacy-budget estimate.
-8. **Channel characterization** — repeated Pauli-noise probes.
-9. **Quantum state explorer** — single-qubit preparation and measurement.
-10. **Bell correlation lab** — four-setting singlet correlations and CHSH statistic.
-11. **Error reconciliation lab** — block-parity checks, detected odd-error blocks and undetected even-error blocks; this is a teaching model, not a complete reconciliation protocol.
-12. **QKD network planner** — relay-path and trust-assumption visualization.
-13. **Randomness diagnostics** — balance, runs, longest run and adjacent-pair counts; these are descriptive checks, not certification.
-14. **Experiment report studio** — portable JSON and CSV experiment artifacts.
+1. **BB84 simulator** — Alice/Bob/Eve controls, channel noise, QBER, confidence interval, candidate-key inspection and JSON export.
+2. **Visual entropy lab** — camera snapshot, image/video ingestion, source diagnostics and report export.
+3. **Eve attack lab** — focused intercept-resend scenario and disturbance chart.
+4. **Statistical research** — repeated Eve sweep, confidence intervals, visual-input comparisons and data exports.
+5. **Protocol & methodology** — BB84 sequence, metric definitions, security assumptions and limitations.
+6. **Key distillation lab** — illustrative reconciliation-leakage and privacy-budget estimate.
+7. **Channel characterization** — repeated Pauli-noise probes.
+8. **Quantum state explorer** — single-qubit preparation and measurement.
+9. **Bell correlation lab** — four-setting singlet correlations and CHSH statistic.
+10. **Error reconciliation lab** — block-parity checks, detected odd-error blocks and undetected even-error blocks; this is a teaching model, not a complete reconciliation protocol.
+11. **QKD network planner** — relay-path and trust-assumption visualization.
+12. **Randomness diagnostics** — balance, runs, longest run and adjacent-pair counts; these are descriptive checks, not certification.
+13. **Experiment report studio** — portable JSON and CSV experiment artifacts.
 
 ## Technology
 
