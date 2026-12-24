@@ -6,7 +6,7 @@ It is not a physical QKD implementation or a security proof.
 from __future__ import annotations
 
 import math
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Literal
 
 import numpy as np
@@ -42,6 +42,7 @@ class BB84Result:
     security_status: str
     randomness_mode: str = "research"
     visual_entropy_used: bool = False
+    signal_trace: list[dict[str, int | str | bool | None]] = field(default_factory=list)
 
     @property
     def final_key_length(self) -> int:
@@ -106,6 +107,42 @@ def _run_batch(simulator: AerSimulator, circuits: list[QuantumCircuit], seed: in
     return [int(next(iter(result.get_counts(i)))) for i in range(len(circuits))]
 
 
+
+def _build_signal_trace(
+    n_bits: int,
+    trace_limit: int,
+    alice_bits: np.ndarray,
+    alice_bases: np.ndarray,
+    intercepted: np.ndarray,
+    eve_bases: np.ndarray,
+    eve_results: dict[int, int],
+    bob_bases: np.ndarray,
+    bob_outcomes: list[int],
+    sift_indices: list[int],
+    sample_indices: set[int],
+) -> list[dict[str, int | str | bool | None]]:
+    """Return a small educational audit trace, without retaining every signal."""
+    sifted_signals = set(sift_indices)
+    sampled_signals = {sift_indices[index] for index in sample_indices}
+    rows: list[dict[str, int | str | bool | None]] = []
+    for i in range(min(n_bits, trace_limit)):
+        eve_used = bool(intercepted[i])
+        sifted = i in sifted_signals
+        rows.append({
+            "signal": i + 1,
+            "alice_bit": int(alice_bits[i]),
+            "alice_basis": str(alice_bases[i]),
+            "eve_intercepted": eve_used,
+            "eve_basis": str(eve_bases[i]) if eve_used else None,
+            "eve_result": eve_results.get(i),
+            "bob_basis": str(bob_bases[i]),
+            "bob_result": bob_outcomes[i],
+            "sifted": sifted,
+            "qber_sample": i in sampled_signals,
+            "sample_error": (int(alice_bits[i]) != bob_outcomes[i]) if i in sampled_signals else None,
+        })
+    return rows
+
 def simulate_bb84(
     n_bits: int = 256,
     eve_probability: float = 0.0,
@@ -115,6 +152,7 @@ def simulate_bb84(
     sample_fraction: float = 0.20,
     randomness_mode: Literal["research", "hybrid"] = "research",
     visual_entropy_digest: bytes | None = None,
+    trace_limit: int = 0,
 ) -> BB84Result:
     """Run BB84 in reproducible research mode or experimental hybrid mode.
 
@@ -136,6 +174,8 @@ def simulate_bb84(
         raise ValueError("sample_fraction must be greater than 0.")
     if not isinstance(n_bits, int) or isinstance(n_bits, bool) or n_bits < 2:
         raise ValueError("n_bits must be an integer of at least 2.")
+    if not isinstance(trace_limit, int) or isinstance(trace_limit, bool) or trace_limit < 0:
+        raise ValueError("trace_limit must be a non-negative integer.")
     if randomness_mode not in ("research", "hybrid"):
         raise ValueError("randomness_mode must be 'research' or 'hybrid'.")
     if randomness_mode == "research" and visual_entropy_digest is not None:
@@ -206,6 +246,10 @@ def simulate_bb84(
             security_status="INSUFFICIENT DATA — RUN MORE SIGNALS",
             randomness_mode=randomness_mode,
             visual_entropy_used=visual_entropy_digest is not None,
+            signal_trace=_build_signal_trace(
+                n_bits, trace_limit, alice_bits, alice_bases, intercepted,
+                eve_bases, eve_results, bob_bases, bob_outcomes, sift_indices, set(),
+            ),
         )
 
     sample_size = min(
@@ -213,6 +257,10 @@ def simulate_bb84(
         max(1, int(round(sifted_count * sample_fraction))),
     )
     sample_indices = set(rng.choice(sifted_count, size=sample_size, replace=False).tolist())
+    signal_trace = _build_signal_trace(
+        n_bits, trace_limit, alice_bits, alice_bases, intercepted,
+        eve_bases, eve_results, bob_bases, bob_outcomes, sift_indices, sample_indices,
+    )
     sample_errors = sum(alice_sifted[i] != bob_sifted[i] for i in sample_indices)
     qber = sample_errors / sample_size
     ci_low, ci_high = _wilson_interval(sample_errors, sample_size)
@@ -247,4 +295,5 @@ def simulate_bb84(
         security_status=status,
         randomness_mode=randomness_mode,
         visual_entropy_used=visual_entropy_digest is not None,
+        signal_trace=signal_trace,
     )
