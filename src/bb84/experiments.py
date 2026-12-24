@@ -70,6 +70,62 @@ def run_eve_sweep(
     return pd.DataFrame(rows)
 
 
+
+def run_channel_noise_sweep(
+    n_bits: int = 256,
+    repeats: int = 5,
+    seed: int = 2026,
+    varying_noise: str = "bit",
+    fixed_probability: float = 0.0,
+    probabilities: tuple[float, ...] = (0.0, 0.05, 0.10, 0.15, 0.20),
+) -> pd.DataFrame:
+    """Characterize one Pauli-noise axis with repeated seeded BB84 trials."""
+    if not isinstance(repeats, int) or isinstance(repeats, bool) or not 2 <= repeats <= 30:
+        raise ValueError("repeats must be an integer between 2 and 30.")
+    if not isinstance(n_bits, int) or isinstance(n_bits, bool) or n_bits < 2:
+        raise ValueError("n_bits must be an integer of at least 2.")
+    if varying_noise not in ("bit", "phase"):
+        raise ValueError("varying_noise must be 'bit' or 'phase'.")
+    if not math.isfinite(fixed_probability) or not 0.0 <= fixed_probability <= 0.20:
+        raise ValueError("fixed_probability must be finite and between 0 and 0.20.")
+    if not probabilities:
+        raise ValueError("At least one noise probability is required.")
+    if any(not math.isfinite(p) or not 0.0 <= p <= 0.20 for p in probabilities):
+        raise ValueError("Noise probabilities must be finite and between 0 and 0.20.")
+
+    rows = []
+    for level_index, probability in enumerate(probabilities):
+        sample_qbers = []
+        simulator_qbers = []
+        for repeat in range(repeats):
+            bit_noise = probability if varying_noise == "bit" else fixed_probability
+            phase_noise = probability if varying_noise == "phase" else fixed_probability
+            result = simulate_bb84(
+                n_bits=n_bits,
+                eve_probability=0.0,
+                bit_flip_probability=bit_noise,
+                phase_flip_probability=phase_noise,
+                seed=seed + level_index * 100_000 + repeat,
+            )
+            sample_qbers.append(result.qber)
+            simulator_qbers.append(result.simulator_qber)
+
+        average = mean(sample_qbers)
+        deviation = stdev(sample_qbers)
+        margin = _T_CRITICAL_95[repeats - 1] * deviation / math.sqrt(repeats)
+        rows.append({
+            "noise_type": varying_noise,
+            "noise_probability": probability,
+            "fixed_other_noise": fixed_probability,
+            "mean_qber": average,
+            "qber_std": deviation,
+            "ci95_low": max(0.0, average - margin),
+            "ci95_high": min(1.0, average + margin),
+            "mean_simulator_qber": mean(simulator_qbers),
+            "repeats": repeats,
+        })
+    return pd.DataFrame(rows)
+
 def run_visual_input_comparison(
     visual_digest: bytes,
     n_bits: int = 256,
