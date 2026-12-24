@@ -34,6 +34,7 @@ if run:
             bit_flip_probability=bit_noise, phase_flip_probability=phase_noise,
             seed=int(seed) if mode == "research" else None,
             randomness_mode=mode, visual_entropy_digest=visual_digest,
+            trace_limit=32,
         )
     st.session_state["bb84_result"] = result.to_dict()
 
@@ -64,9 +65,22 @@ else:
     y.metric("95% Wilson upper bound", f'{result["qber_ci_high"]:.2%}')
     z.metric("Disclosed sample", result["qber_sample_size"])
     st.progress(min(1.0, result["qber"]))
-    st.caption("The sample is excluded from the candidate key. The 11% value is an asymptotic reference under specific assumptions, not a universal security guarantee.")
-    st.metric("Simulator-only full sifted QBER", f'{result["simulator_qber"]:.2%}')
+    st.caption("The sample is excluded from the candidate key. The 11% value is an asymptotic reference under specific assumptions, not a univ    st.metric("Simulator-only full sifted QBER", f'{result["simulator_qber"]:.2%}')
     st.caption("Internal diagnostic only: a real QKD protocol cannot reveal every sifted bit to calculate this value.")
+    trace = result.get("signal_trace", [])
+    if trace:
+        with st.expander(f"Inspect signal-by-signal trace (first {len(trace)} signals)"):
+            st.dataframe(trace, hide_index=True, use_container_width=True)
+            st.caption(
+                "This educational simulator trace exposes internal values for inspection. "
+                "It is not a real protocol transcript or a secure key."
+            )
+            st.download_button(
+                "Download signal trace (CSV)",
+                __import__("pandas").DataFrame(trace).to_csv(index=False),
+                "q-cryptonix-signal-trace.csv",
+                "text/csv",
+            )
     with st.expander("Inspect candidate keys (educational only)"):
         st.code(f'Alice: {result["alice_key"] or "(empty)"}\nBob:   {result["bob_key"] or "(empty)"}')
         st.write("Candidate keys match:", result["alice_key"] == result["bob_key"])
