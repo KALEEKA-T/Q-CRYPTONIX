@@ -187,3 +187,22 @@ def test_three_condition_comparison_requires_both_visual_sources():
         run_three_condition_visual_comparison(b"", b"camera", repeats=2)
     with pytest.raises(ValueError):
         run_three_condition_visual_comparison(b"video", b"", repeats=2)
+
+
+def test_signal_trace_explains_basis_sifting_and_qber_sample():
+    result = simulate_bb84(n_bits=64, eve_probability=0.5, seed=91, trace_limit=24)
+
+    assert len(result.signal_trace) == 24
+    assert [row["signal"] for row in result.signal_trace] == list(range(1, 25))
+    assert all(row["alice_basis"] in {"Z", "X"} for row in result.signal_trace)
+    assert all(row["bob_basis"] in {"Z", "X"} for row in result.signal_trace)
+    assert all(row["eve_basis"] in {None, "Z", "X"} for row in result.signal_trace)
+    assert all(row["sifted"] == (row["alice_basis"] == row["bob_basis"]) for row in result.signal_trace)
+    assert sum(bool(row["qber_sample"]) for row in result.signal_trace) <= result.qber_sample_size
+
+
+def test_signal_trace_limit_must_be_non_negative_integer():
+    with pytest.raises(ValueError):
+        simulate_bb84(n_bits=32, trace_limit=-1)
+    with pytest.raises(ValueError):
+        simulate_bb84(n_bits=32, trace_limit=1.5)
