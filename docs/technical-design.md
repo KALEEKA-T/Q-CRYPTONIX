@@ -16,6 +16,32 @@ Build an educational BB84 QKD simulator using Python, Qiskit 2.x and Qiskit Aer,
 6. **BB84 simulation:** Generate Alice's bits/bases, Eve's interception decisions/bases, Bob's bases, sample positions and Aer simulator seeds.
 7. **Analysis:** Basis sifting, sample-based QBER, candidate-key display and repeated Eve sweeps.
 
+### System architecture diagram
+
+```mermaid
+flowchart TB
+    U[Researcher / Student] --> UI[Streamlit multipage application]
+    U --> PREVIEW[GitHub Pages static browser preview]
+    UI --> NAV[14 registered pages: Home + 13 workspaces]
+    NAV --> CORE[BB84 simulation engine]
+    NAV --> LABS[Research and teaching labs]
+    NAV --> VIS[Visual entropy acquisition]
+    CORE --> QISKIT[Qiskit 2.x + Qiskit Aer]
+    CORE --> RNG[Randomness interface]
+    LABS --> EXP[NumPy / Pandas / Matplotlib]
+    VIS --> FRAME[Image and video frame processing]
+    FRAME --> DIGEST[Supplemental SHA-256 visual digest]
+    DIGEST --> RNG
+    RNG --> OS[Operating-system entropy in hybrid mode]
+    CORE --> ANALYSIS[QBER, Wilson interval, candidate-key metrics]
+    LABS --> EXPORT[CSV / JSON reports]
+    ANALYSIS --> EXPORT
+    PREVIEW --> JS[Browser-side educational JavaScript model]
+    JS -. "Not the Qiskit engine" .-> PREVIEW
+```
+
+The Streamlit application runs the Python/Qiskit implementation. The GitHub Pages preview is a separate browser-side educational model and must not be represented as the full Qiskit application.
+
 ## Visual entropy assumptions and limitations
 
 The visual digest is supplemental input, not an entropy guarantee. The OS entropy source is mandatory even when no visual input is supplied. The current diagnostic byte-frequency entropy is a Shannon statistic over observed bytes, not a min-entropy estimate and not an entropy-source certification. Repeated frames, compression, predictable scene motion, lighting, camera pipeline behavior and attacker-selected footage can make the visual source predictable.
@@ -32,6 +58,29 @@ The custom HMAC counter stream is an experimental educational construction. It h
 4. Bob independently chooses a measurement basis and measures.
 5. Alice and Bob compare basis choices publicly and retain matching positions.
 6. A random sample of sifted positions is disclosed to estimate QBER. The sample is excluded from the candidate key.
+
+### BB84 workflow diagram
+
+```mermaid
+flowchart TD
+    A[Alice: generate random bits and Z/X bases] --> B[Prepare BB84 qubit states]
+    B --> C{Eve intercepts this signal?}
+    C -- Yes --> D[Eve: choose random basis, measure, prepare and resend]
+    C -- No --> E[Transmit prepared state]
+    D --> F[Bob: choose random measurement basis]
+    E --> F
+    F --> G[Measure with Qiskit Aer]
+    G --> H[Public basis comparison]
+    H --> I[Discard mismatched-basis positions]
+    I --> J[Randomly disclose configured sample of sifted positions]
+    J --> K[Estimate sample QBER and Wilson interval]
+    J --> L[Remove disclosed positions from both candidate strings]
+    K --> M{Evidence / reference assessment}
+    L --> N[Candidate key only]
+    M --> O[Investigate or abort when error evidence is elevated]
+    N --> P[Further reconciliation and privacy amplification required]
+    P --> Q[Not implemented as a complete secure-key protocol]
+```
 
 ## Quantum circuit mapping
 
