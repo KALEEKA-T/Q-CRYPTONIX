@@ -7,7 +7,7 @@ Q-Cryptonix is an educational research platform that simulates the **BB84 quantu
 
 **Primary recruiter demo:** [Open the static Q-CRYPTONIX preview](https://kaleeka-t.github.io/Q-CRYPTONIX/)
 
-This public browser preview is hosted free on GitHub Pages and has no sleeping application process. It opens without a wake-up step; normal GitHub service outages can still affect access. The preview includes five interactive workspaces and runs in the visitor's browser.
+This public browser preview is hosted free on GitHub Pages and has no sleeping application process. It opens without a wake-up step; normal GitHub service outages can still affect access. The preview includes eight interactive workspaces and runs in the visitor's browser.
 
 **Full Python/Qiskit app:** [Open the Streamlit application](https://q-cryptonix-hdejlmrxu7wznst3pxugcp.streamlit.app/)
 
@@ -33,7 +33,7 @@ The Streamlit app remains deployed from the public `KALEEKA-T/Q-CRYPTONIX` repos
 - Visual input from a camera snapshot, uploaded image frames, or uploaded recorded video.
 - Visual-source diagnostics: processed frame count, duplicate-frame fraction, byte-frequency entropy and unique-byte fraction.
 - Repeated Eve-interception experiments with mean/min/max QBER and a variability band.
-- Three additional Python/Qiskit workspaces: an educational key-distillation budget model, repeated Pauli-noise characterization, and a single-qubit Bloch-sphere explorer.
+- Three additional workspaces in both apps: a key-distillation budget estimator, repeated Pauli-noise characterization, and single-qubit Bloch-sphere exploration. The Python app uses Qiskit Aer for channel and state simulations; the static preview uses browser-side educational models.
 - Streamlit dashboard, automated tests and GitHub Actions CI.
 
 ## Visual entropy design
