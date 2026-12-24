@@ -11,6 +11,9 @@ PAGES = {
     "eve": st.Page("pages/3_Eve_Attack_Lab.py", title="Eve Attack Lab", icon="🛡️"),
     "research": st.Page("pages/4_Statistical_Research.py", title="Statistical Research", icon="📊"),
     "methodology": st.Page("pages/5_Protocol_Methodology.py", title="Protocol & Methodology", icon="📘"),
+    "distillation": st.Page("pages/6_Key_Distillation_Lab.py", title="Key Distillation Lab", icon="🧮"),
+    "channel": st.Page("pages/7_Channel_Characterization.py", title="Channel Characterization", icon="🧭"),
+    "state": st.Page("pages/8_Quantum_State_Explorer.py", title="Quantum State Explorer", icon="⚛️"),
 }
 PATH_TO_KEY = {
     "pages/0_Home.py": "home",
@@ -19,6 +22,9 @@ PATH_TO_KEY = {
     "pages/3_Eve_Attack_Lab.py": "eve",
     "pages/4_Statistical_Research.py": "research",
     "pages/5_Protocol_Methodology.py": "methodology",
+    "pages/6_Key_Distillation_Lab.py": "distillation",
+    "pages/7_Channel_Characterization.py": "channel",
+    "pages/8_Quantum_State_Explorer.py": "state",
 }
 
 
@@ -74,7 +80,10 @@ def apply_branding(active: str) -> None:
         st.markdown("## 🔐 Q-CRYPTONIX")
         st.caption("QUANTUM SECURITY RESEARCH LAB")
         st.divider()
-        for key in ("home", "simulator", "visual", "eve", "research", "methodology"):
+        for key in (
+            "home", "simulator", "visual", "eve", "research", "methodology",
+            "distillation", "channel", "state",
+        ):
             page = PAGES[key]
             st.page_link(page, label=page.title, icon=page.icon, use_container_width=True)
         st.divider()
@@ -98,3 +107,4 @@ def nav_card(number: str, title: str, description: str, tag: str, page: str) -> 
     )
     key = PATH_TO_KEY[page]
     st.page_link(PAGES[key], label=f"Open {title}  →", use_container_width=True)
+
