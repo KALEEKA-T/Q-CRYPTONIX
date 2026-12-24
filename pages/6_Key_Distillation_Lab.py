@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import json
 import math
+import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 from bb84.dashboard import apply_branding, page_header
@@ -50,10 +51,20 @@ for point in range(0, 251, 5):
     trial = estimate_key_budget(candidate_bits, point / 1000, efficiency, failure_probability)
     points.append({"Sample QBER (%)": point / 10, "Estimated bits": trial["estimated_output_bits"]})
 curve = pd.DataFrame(points).set_index("Sample QBER (%)")
-st.line_chart(curve, y="Estimated bits")
+fig, ax = plt.subplots(figsize=(9, 4))
+ax.plot(curve.index, curve["Estimated bits"], color="#a855f7", linewidth=2.5)
+ax.set(xlabel="Sample QBER (%)", ylabel="Estimated output bits",
+       title="Estimated output budget as observed QBER changes")
+ax.grid(alpha=.25)
+fig.tight_layout()
+st.pyplot(fig, width="stretch")
+plt.close(fig)
 
 st.markdown("### Budget breakdown")
-st.dataframe(pd.DataFrame([budget]), hide_index=True, use_container_width=True)
+st.markdown(
+    pd.DataFrame([budget]).to_html(index=False, border=0, escape=True),
+    unsafe_allow_html=True,
+)
 st.download_button(
     "Download estimate (JSON)",
     json.dumps(budget, indent=2),
