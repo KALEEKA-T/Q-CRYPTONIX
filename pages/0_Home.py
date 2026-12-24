@@ -36,6 +36,9 @@ cards = [
     ("03", "Eve Attack Lab", "Run controlled intercept-resend scenarios and compare the observed disturbance with the ideal 25% expectation.", "THREAT ANALYSIS", "pages/3_Eve_Attack_Lab.py"),
     ("04", "Statistical Research", "Run repeated trials, calculate confidence intervals, plot QBER trends and export experiment datasets.", "EXPERIMENTS", "pages/4_Statistical_Research.py"),
     ("05", "Protocol & Methodology", "Review the BB84 workflow, measurement model, assumptions, limitations and research interpretation.", "DOCUMENTATION", "pages/5_Protocol_Methodology.py"),
+    ("06", "Key Distillation Lab", "Estimate how reconciliation leakage and a privacy budget affect candidate-key length.", "POST-PROCESSING", "pages/6_Key_Distillation_Lab.py"),
+    ("07", "Channel Characterization", "Vary Pauli bit-flip or phase-flip noise and compare repeated Qiskit channel probes.", "CHANNEL ENGINEERING", "pages/7_Channel_Characterization.py"),
+    ("08", "Quantum State Explorer", "Prepare a single-qubit Bloch-sphere state and compare X/Z measurements with Born-rule probabilities.", "QUBIT LAB", "pages/8_Quantum_State_Explorer.py"),
 ]
 for start in range(0, len(cards), 2):
     cols = st.columns(2, gap="large")
@@ -48,5 +51,6 @@ st.subheader("Platform status")
 c1, c2, c3 = st.columns(3)
 c1.metric("Protocol", "BB84", help="Bennett–Brassard 1984 quantum key distribution.")
 c2.metric("Simulation engine", "Qiskit Aer", help="Single-qubit circuits executed with Qiskit Aer.")
-c3.metric("Research modules", "5", help="Dedicated workspaces for the project.")
+c3.metric("Research modules", "8", help="Dedicated workspaces for the project.")
 st.info("Research integrity: this application is a software simulator. It is not a physical quantum link, certified random-number generator, finite-key security proof or production key-generation system.")
+
