@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "demo/**"
+      - "datasets/lava_lamp/raw/**"
       - ".github/workflows/pages-demo.yml"
   workflow_dispatch:
 
@@ -28,6 +29,19 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Convert lava-lamp benchmarks for browsers
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          mkdir -p demo/assets/lava
+          ffmpeg -hide_banner -loglevel error -y -i "datasets/lava_lamp/raw/Lava_lamp_(oT)_01_ies.ogv" -vf "scale=480:-2,fps=8" -an -c:v libx264 -preset veryfast -crf 30 -pix_fmt yuv420p -movflags +faststart demo/assets/lava/lava-lamp-01.mp4
+          ffmpeg -hide_banner -loglevel error -y -i "datasets/lava_lamp/raw/Lava_lamp_(oT)_02_ies.ogv" -vf "scale=480:-2,fps=8" -an -c:v libx264 -preset veryfast -crf 30 -pix_fmt yuv420p -movflags +faststart demo/assets/lava/lava-lamp-02.mp4
+          ffmpeg -hide_banner -loglevel error -y -i "datasets/lava_lamp/raw/Lava_lamp_(oT)_05_ies.ogv" -vf "scale=480:-2,fps=8" -an -c:v libx264 -preset veryfast -crf 30 -pix_fmt yuv420p -movflags +faststart demo/assets/lava/lava-lamp-05.mp4
+          test -s demo/assets/lava/lava-lamp-01.mp4
+          test -s demo/assets/lava/lava-lamp-02.mp4
+          test -s demo/assets/lava/lava-lamp-05.mp4
       - name: Upload static demo
         uses: actions/upload-pages-artifact@v4
         with:
