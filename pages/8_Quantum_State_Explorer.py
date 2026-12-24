@@ -29,7 +29,7 @@ with st.sidebar:
     basis = st.radio("Measurement basis", ["Z basis", "X basis"])
     shots = st.select_slider("Measurement shots", [128, 256, 512, 1024, 2048, 4096], value=1024)
     seed = st.number_input("Simulator seed", 0, 999999, 2026)
-    run = st.button("▶ Prepare and measure", type="primary", use_container_width=True)
+    run = st.button("▶ Prepare and measure", type="primary", width="stretch")
 
 if run:
     circuit = QuantumCircuit(1, 1)
@@ -76,11 +76,18 @@ else:
                title="Prepared state on the Bloch sphere")
         ax.set_xlabel("X"); ax.set_ylabel("Y"); ax.set_zlabel("Z")
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width="stretch")
         plt.close(fig)
     with right:
         st.markdown("### Measurement counts")
-        st.bar_chart({"Count": {"0": result["counts"].get("0", 0), "1": one_count}})
+        count_fig, count_ax = plt.subplots(figsize=(5, 3.3))
+        count_ax.bar(["0", "1"], [result["counts"].get("0", 0), one_count],
+                     color=["#a855f7", "#c7ff3d"])
+        count_ax.set(xlabel="Measurement result", ylabel="Count", title="Observed shots")
+        count_ax.grid(axis="y", alpha=.2)
+        count_fig.tight_layout()
+        st.pyplot(count_fig, width="stretch")
+        plt.close(count_fig)
         st.markdown(
             f"State angles: θ = **{theta_result:.3f}** rad, φ = **{phi_result:.3f}** rad. "
             f"Measurement basis: **{result['basis']}**."
