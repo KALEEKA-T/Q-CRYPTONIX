@@ -23,6 +23,7 @@ The Streamlit app remains deployed from the public `KALEEKA-T/Q-CRYPTONIX` repos
 - A random sample of sifted positions is disclosed for QBER estimation and excluded from the candidate key.
 - 95% Wilson confidence interval around the observed sample QBER.
 - Simulator-only full-sifted-key QBER diagnostic, clearly separated from protocol-visible measurements.
+- Signal-by-signal BB84 audit trace for the first 32 transmissions, with Eve/Bob measurements, basis sifting, QBER sample marking and CSV export.
 - Repeated Eve sweeps with Student-t 95% confidence intervals for mean sample QBER and CSV export.
 - Optional stochastic Pauli-X (bit-flip) and Pauli-Z (phase-flip) channel events.
 - **Research randomness mode:** seeded NumPy generator for reproducible experiments.
