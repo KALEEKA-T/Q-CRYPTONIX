@@ -1,7 +1,7 @@
 # Q-CRYPTONIX
 ### Hybrid Entropy-Assisted BB84 Quantum Key Distribution Research Lab
 
-Q-Cryptonix is an educational research platform that simulates the **BB84 quantum key distribution protocol** with Qiskit 2.x and Qiskit Aer. Its Streamlit interface is organized into dedicated workspaces for protocol simulation, visual-input diagnostics, intercept-resend attack analysis, statistical experiments and methodology.
+Q-Cryptonix is an educational research platform that simulates the **BB84 quantum key distribution protocol** with Qiskit 2.x and Qiskit Aer. Its Streamlit interface includes the five existing protocol, visual-input, attack, statistics and methodology workspaces, plus separate key-distillation, channel-characterization and single-qubit exploration labs.
 
 ## Deployment status
 
@@ -33,6 +33,7 @@ The Streamlit app remains deployed from the public `KALEEKA-T/Q-CRYPTONIX` repos
 - Visual input from a camera snapshot, uploaded image frames, or uploaded recorded video.
 - Visual-source diagnostics: processed frame count, duplicate-frame fraction, byte-frequency entropy and unique-byte fraction.
 - Repeated Eve-interception experiments with mean/min/max QBER and a variability band.
+- Three additional Python/Qiskit workspaces: an educational key-distillation budget model, repeated Pauli-noise characterization, and a single-qubit Bloch-sphere explorer.
 - Streamlit dashboard, automated tests and GitHub Actions CI.
 
 ## Visual entropy design
