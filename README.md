@@ -83,7 +83,13 @@ The Streamlit application uses native multipage navigation. Each module opens as
 
 Python 3.11–3.14 · Qiskit 2.x · Qiskit Aer · NumPy · Pandas · Matplotlib · Streamlit · Pillow · PyAV · pytest
 
-## Run locally (Windows PowerShell)
+## Run privately on your Windows PC (no hosting)
+
+To run the full Python and Qiskit Aer application on your own computer, clone or download this repository, then double-click **Start Q-CRYPTONIX locally.bat**. The launcher creates a local virtual environment, installs the app dependencies the first time, then opens the app at `http://localhost:8501`.
+
+The launcher binds to `127.0.0.1`, so the app is available only on that computer. It needs no cloud host and has no hosting fee. It remains available while your PC is on and the app is running; it is not a public recruiter link. The first setup needs internet access to install Python packages. Install Python 3.11, 3.12, or 3.13 first.
+
+You can also start it manually in PowerShell:
 
 ~~~powershell
 git clone https://github.com/KALEEKA-T/Q-CRYPTONIX.git
@@ -91,15 +97,8 @@ cd Q-CRYPTONIX
 py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -e ".[dev,dashboard]"
-streamlit run app.py
-~~~
-
-If PowerShell blocks activation, run:
-
-~~~powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.venv\Scripts\Activate.ps1
+pip install -e ".[dashboard]"
+streamlit run app.py --server.address 127.0.0.1
 ~~~
 
 Run the CLI demonstration and automated tests:
