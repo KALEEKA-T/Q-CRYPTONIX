@@ -14,6 +14,11 @@ PAGES = {
     "distillation": st.Page("pages/6_Key_Distillation_Lab.py", title="Key Distillation Lab", icon="🧮"),
     "channel": st.Page("pages/7_Channel_Characterization.py", title="Channel Characterization", icon="🧭"),
     "state": st.Page("pages/8_Quantum_State_Explorer.py", title="Quantum State Explorer", icon="⚛️"),
+    "bell": st.Page("pages/9_Bell_Correlation_Lab.py", title="Bell Correlation Lab", icon="🔔"),
+    "reconciliation": st.Page("pages/10_Error_Reconciliation_Lab.py", title="Error Reconciliation Lab", icon="🧩"),
+    "network": st.Page("pages/11_QKD_Network_Planner.py", title="QKD Network Planner", icon="🕸️"),
+    "diagnostics": st.Page("pages/12_Randomness_Diagnostics.py", title="Randomness Diagnostics", icon="🧪"),
+    "reports": st.Page("pages/13_Experiment_Report_Studio.py", title="Experiment Report Studio", icon="📑"),
 }
 PATH_TO_KEY = {
     "pages/0_Home.py": "home",
@@ -25,6 +30,11 @@ PATH_TO_KEY = {
     "pages/6_Key_Distillation_Lab.py": "distillation",
     "pages/7_Channel_Characterization.py": "channel",
     "pages/8_Quantum_State_Explorer.py": "state",
+    "pages/9_Bell_Correlation_Lab.py": "bell",
+    "pages/10_Error_Reconciliation_Lab.py": "reconciliation",
+    "pages/11_QKD_Network_Planner.py": "network",
+    "pages/12_Randomness_Diagnostics.py": "diagnostics",
+    "pages/13_Experiment_Report_Studio.py": "reports",
 }
 
 
@@ -82,7 +92,8 @@ def apply_branding(active: str) -> None:
         st.divider()
         for key in (
             "home", "simulator", "visual", "eve", "research", "methodology",
-            "distillation", "channel", "state",
+            "distillation", "channel", "state", "bell", "reconciliation",
+            "network", "diagnostics", "reports",
         ):
             page = PAGES[key]
             st.page_link(page, label=page.title, icon=page.icon, use_container_width=True)
