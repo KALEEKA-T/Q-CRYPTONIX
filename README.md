@@ -1,13 +1,13 @@
 # Q-CRYPTONIX
 ### Hybrid Entropy-Assisted BB84 Quantum Key Distribution Research Lab
 
-Q-Cryptonix is an educational research platform that simulates the **BB84 quantum key distribution protocol** with Qiskit 2.x and Qiskit Aer. Its Streamlit interface includes the five existing protocol, visual-input, attack, statistics and methodology workspaces, plus separate key-distillation, channel-characterization and single-qubit exploration labs.
+Q-Cryptonix is an educational research platform that simulates the **BB84 quantum key distribution protocol** with Qiskit 2.x and Qiskit Aer. Its Streamlit interface includes the five existing protocol, visual-input, attack, statistics and methodology workspaces, plus separate key-distillation, channel-characterization, single-qubit, Bell-correlation, error-reconciliation, network-planning, randomness-diagnostics and report-studio labs.
 
 ## Deployment status
 
 **Primary recruiter demo:** [Open the static Q-CRYPTONIX preview](https://kaleeka-t.github.io/Q-CRYPTONIX/)
 
-This public browser preview is hosted free on GitHub Pages and has no sleeping application process. It opens without a wake-up step; normal GitHub service outages can still affect access. The preview includes eight interactive workspaces and runs in the visitor's browser.
+This public browser preview is hosted free on GitHub Pages and has no sleeping application process. It opens without a wake-up step; normal GitHub service outages can still affect access. The preview includes thirteen interactive workspaces and runs in the visitor's browser.
 
 **Full Python/Qiskit app:** [Open the Streamlit application](https://q-cryptonix-hdejlmrxu7wznst3pxugcp.streamlit.app/)
 
@@ -33,7 +33,7 @@ The Streamlit app remains deployed from the public `KALEEKA-T/Q-CRYPTONIX` repos
 - Visual input from a camera snapshot, uploaded image frames, or uploaded recorded video.
 - Visual-source diagnostics: processed frame count, duplicate-frame fraction, byte-frequency entropy and unique-byte fraction.
 - Repeated Eve-interception experiments with mean/min/max QBER and a variability band.
-- Three additional workspaces in both apps: a key-distillation budget estimator, repeated Pauli-noise characterization, and single-qubit Bloch-sphere exploration. The Python app uses Qiskit Aer for channel and state simulations; the static preview uses browser-side educational models.
+- Eight additional workspaces in both apps: key-distillation budgets, Pauli-noise characterization, single-qubit state exploration, Bell correlations, parity-based error-reconciliation diagnostics, trusted-relay network planning, descriptive bitstream diagnostics, and experiment-report exports. The Python app uses Qiskit Aer for quantum circuits where applicable; the static preview uses deterministic browser-side educational models.
 - Streamlit dashboard, automated tests and GitHub Actions CI.
 
 ## Visual entropy design
@@ -82,6 +82,14 @@ The Streamlit application uses native multipage navigation. Each module opens as
 4. **Eve attack lab** — focused intercept-resend scenario and disturbance chart.
 5. **Statistical research** — repeated Eve sweep, Student-t confidence intervals, visual-input comparison and CSV/JSON exports.
 6. **Protocol & methodology** — BB84 sequence, metric definitions, security assumptions and limitations.
+7. **Key distillation lab** — illustrative reconciliation-leakage and privacy-budget estimate.
+8. **Channel characterization** — repeated Pauli-noise probes.
+9. **Quantum state explorer** — single-qubit preparation and measurement.
+10. **Bell correlation lab** — four-setting singlet correlations and CHSH statistic.
+11. **Error reconciliation lab** — block-parity checks, detected odd-error blocks and undetected even-error blocks; this is a teaching model, not a complete reconciliation protocol.
+12. **QKD network planner** — relay-path and trust-assumption visualization.
+13. **Randomness diagnostics** — balance, runs, longest run and adjacent-pair counts; these are descriptive checks, not certification.
+14. **Experiment report studio** — portable JSON and CSV experiment artifacts.
 
 ## Technology
 
@@ -204,6 +212,6 @@ To create or reconnect the app:
 Community Cloud can put inactive apps to sleep. The first visitor after inactivity may need to wake the app and wait for startup. Free-tier shared CPU can also be throttled during heavy platform usage, so response time may vary. These are hosting limits; the demo does not use a paid service.
 
 The app uses one registered page list and a single branded sidebar menu. Navigation targets share the same registered Streamlit `Page` objects. GitHub Actions compiles the application, runs the unit suite and smoke-checks the Streamlit health endpoint.
-- The local test suite and live browser checks verify the simulator code and all five workspace routes. Camera access still depends on the visitor's browser permission; uploaded video and camera workflows should be checked with suitable media and a camera-enabled device.
+- The local test suite and Streamlit AppTest smoke checks cover the simulator code and all thirteen workspace routes. Camera access still depends on the visitor's browser permission; uploaded video and camera workflows should be checked with suitable media and a camera-enabled device.
 
 
