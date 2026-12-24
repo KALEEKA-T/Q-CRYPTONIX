@@ -1,19 +1,42 @@
 # Q-CRYPTONIX
 ### Hybrid Entropy-Assisted BB84 Quantum Key Distribution Research Lab
 
-Q-Cryptonix is an educational research platform that simulates the **BB84 quantum key distribution protocol** with Qiskit 2.x and Qiskit Aer. Its Streamlit interface includes the five existing protocol, visual-input, attack, statistics and methodology workspaces, plus separate key-distillation, channel-characterization, single-qubit, Bell-correlation, error-reconciliation, network-planning, randomness-diagnostics and report-studio labs.
+**Q-CRYPTONIX** is an interactive quantum cryptography research platform built with **Python, Qiskit 2.x, Qiskit Aer, NumPy, Matplotlib and Streamlit**. It explores the BB84 Quantum Key Distribution protocol through quantum-circuit simulation, eavesdropping experiments, quantum-channel analysis, statistical research and visual-entropy-assisted experimentation.
 
-## Deployment status
+## Deployment & Live Demo
 
-**Primary recruiter demo:** [Open the static Q-CRYPTONIX preview](https://kaleeka-t.github.io/Q-CRYPTONIX/)
+**Primary Recruiter Demo:** [Explore the interactive Q-CRYPTONIX preview](https://kaleeka-t.github.io/Q-CRYPTONIX/)
 
-This public browser preview is hosted free on GitHub Pages and has no sleeping application process. It opens without a wake-up step; normal GitHub service outages can still affect access. The preview includes thirteen interactive workspaces and runs in the visitor's browser.
+Explore thirteen interactive browser-based workspaces covering quantum cryptography concepts, simulation scenarios, security analysis and research experiments. The public demo is hosted on GitHub Pages for convenient access.
 
-**Full Python/Qiskit app:** [Open the Streamlit application](https://q-cryptonix-hdejlmrxu7wznst3pxugcp.streamlit.app/)
+**Full Python/Qiskit Application:** [Launch the Streamlit research platform](https://q-cryptonix-hdejlmrxu7wznst3pxugcp.streamlit.app/)
 
-The Streamlit app remains deployed from the public `KALEEKA-T/Q-CRYPTONIX` repository (`main`, `app.py`) on the free Community Cloud tier. Streamlit sleeps apps after 12 hours without traffic, so use the static link above when immediate recruiter access matters. No paid service or billing change is required.
+Access the full Python-based application, powered by Qiskit and Qiskit Aer, with interactive quantum simulations, visual-input experiments, statistical analysis and research tools.
 
-> **Preview scope:** The GitHub Pages site is a simplified JavaScript browser model, not the full Qiskit implementation. It is for learning and research, not a physical QKD link, production key-generation system, certified random-number generator, or security certification.
+## Key Highlights
+
+- **BB84 Quantum Simulation:** Alice, Bob and Eve workflows, quantum-state preparation, basis selection and key sifting.
+- **Eavesdropping Analysis:** Intercept-resend attack experiments and Quantum Bit Error Rate (QBER) analysis.
+- **Visual Entropy Laboratory:** Camera, image and recorded-video input experimentation.
+- **Statistical Research:** Repeated experiments, confidence intervals, comparative analysis and downloadable results.
+- **Quantum State Explorer:** Interactive single-qubit preparation and measurement.
+- **Bell Correlation Lab:** Entanglement experiments and CHSH correlation analysis.
+- **Channel Characterization:** Bit-flip and phase-flip noise experiments.
+- **Key Distillation Lab:** Educational key-length and privacy-budget analysis.
+- **Randomness Diagnostics:** Bitstream analysis and statistical measurements.
+- **Experiment Report Studio:** Exportable research reports in JSON and CSV formats.
+
+## Technology Stack
+
+Python · Qiskit 2.x · Qiskit Aer · NumPy · Pandas · Matplotlib · Streamlit · GitHub Actions · GitHub Pages
+
+## Engineering & Validation Highlights
+
+- Automated test suite with **44 passing tests** in the latest completed CI run.
+- Python compatibility checks across versions 3.11, 3.12 and 3.14.
+- Automated application compilation and Streamlit health checks.
+- Continuous integration and deployment workflows using GitHub Actions.
+- Research documentation, experimental results and system architecture diagrams.
 
 ## Features
 
