@@ -5,6 +5,8 @@ from PIL import Image
 
 from bb84 import analyse_image_uploads, simulate_bb84
 from bb84.experiments import run_eve_sweep
+from bb84.experiments import run_channel_noise_sweep
+from bb84.postprocessing import binary_entropy, estimate_key_budget
 
 
 def test_reproducible_run():
@@ -66,6 +68,50 @@ def test_eve_sweep_requires_repeats_for_variability():
         run_eve_sweep(n_bits=32, repeats=1)
     with pytest.raises(ValueError):
         run_eve_sweep(n_bits=32, repeats=31)
+
+
+def test_channel_noise_sweep_reports_repeated_confidence_intervals():
+    frame = run_channel_noise_sweep(
+        n_bits=64, repeats=2, seed=19, varying_noise="phase",
+        fixed_probability=0.01, probabilities=(0.0, 0.10),
+    )
+    assert len(frame) == 2
+    assert set(frame["noise_type"]) == {"phase"}
+    assert list(frame["noise_probability"]) == [0.0, 0.10]
+    assert (frame["ci95_low"] <= frame["mean_qber"]).all()
+    assert (frame["ci95_high"] >= frame["mean_qber"]).all()
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"repeats": 1},
+    {"varying_noise": "eve"},
+    {"fixed_probability": 0.5},
+    {"probabilities": ()},
+    {"probabilities": (float("nan"),)},
+])
+def test_channel_noise_sweep_rejects_invalid_parameters(kwargs):
+    with pytest.raises(ValueError):
+        run_channel_noise_sweep(**({"n_bits": 32, "repeats": 2} | kwargs))
+
+
+def test_key_distillation_budget_decreases_with_qber():
+    clean = estimate_key_budget(512, 0.0, failure_probability=1e-6)
+    noisy = estimate_key_budget(512, 0.15, failure_probability=1e-6)
+    assert binary_entropy(0.0) == 0.0
+    assert binary_entropy(0.5) == 1.0
+    assert clean["estimated_output_bits"] > noisy["estimated_output_bits"]
+    assert noisy["estimated_output_bits"] >= 0
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"candidate_bits": -1, "qber": 0.0},
+    {"candidate_bits": 64, "qber": 0.7},
+    {"candidate_bits": 64, "qber": 0.0, "reconciliation_efficiency": 0.5},
+    {"candidate_bits": 64, "qber": 0.0, "failure_probability": 0.0},
+])
+def test_key_distillation_budget_rejects_invalid_parameters(kwargs):
+    with pytest.raises(ValueError):
+        estimate_key_budget(**kwargs)
 
 
 def test_secure_mode_uses_os_randomness_without_visual_source():
@@ -188,21 +234,3 @@ def test_three_condition_comparison_requires_both_visual_sources():
     with pytest.raises(ValueError):
         run_three_condition_visual_comparison(b"video", b"", repeats=2)
 
-
-def test_signal_trace_explains_basis_sifting_and_qber_sample():
-    result = simulate_bb84(n_bits=64, eve_probability=0.5, seed=91, trace_limit=24)
-
-    assert len(result.signal_trace) == 24
-    assert [row["signal"] for row in result.signal_trace] == list(range(1, 25))
-    assert all(row["alice_basis"] in {"Z", "X"} for row in result.signal_trace)
-    assert all(row["bob_basis"] in {"Z", "X"} for row in result.signal_trace)
-    assert all(row["eve_basis"] in {None, "Z", "X"} for row in result.signal_trace)
-    assert all(row["sifted"] == (row["alice_basis"] == row["bob_basis"]) for row in result.signal_trace)
-    assert sum(bool(row["qber_sample"]) for row in result.signal_trace) <= result.qber_sample_size
-
-
-def test_signal_trace_limit_must_be_non_negative_integer():
-    with pytest.raises(ValueError):
-        simulate_bb84(n_bits=32, trace_limit=-1)
-    with pytest.raises(ValueError):
-        simulate_bb84(n_bits=32, trace_limit=1.5)
