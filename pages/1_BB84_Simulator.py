@@ -8,10 +8,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 from bb84.dashboard import apply_branding, page_header
 from bb84.engine import simulate_bb84
+from bb84.experiments import run_eve_sweep
 
 apply_branding("BB84 simulator")
 page_header(
@@ -77,6 +79,18 @@ with st.sidebar:
         use_container_width=True,
     )
     st.caption("The comparison runs three separate experiments at the selected signal count.")
+    st.divider()
+    st.markdown("#### Multi-trial sensitivity sweep")
+    sweep_repeats = st.slider(
+        "Independent trials per Eve level", 2, 12, 4, key="bb84_sweep_repeats",
+        help="More repeats make the mean estimate steadier, but take longer to run.",
+    )
+    sweep = st.button(
+        "Run 0–100% Eve sweep",
+        help="Runs eleven interception levels with repeated, independently seeded Qiskit trials.",
+        use_container_width=True,
+    )
+    st.caption("Uses reproducible research randomness and the current bit/phase noise settings.")
 
 mode = "research" if mode_label == "Reproducible research" else "hybrid"
 visual_digest = st.session_state.get("visual_digest") if mode == "hybrid" else None
@@ -123,6 +137,24 @@ if compare:
                 "Simulator-only QBER (%)": round(result.simulator_qber * 100, 2),
             })
     st.session_state["bb84_comparison"] = rows
+
+if sweep:
+    with st.spinner(f"Running {11 * sweep_repeats} Qiskit sensitivity trials..."):
+        sweep_frame = run_eve_sweep(
+            n_bits=int(n_bits),
+            repeats=int(sweep_repeats),
+            seed=int(seed),
+            bit_flip_probability=float(bit_noise),
+            phase_flip_probability=float(phase_noise),
+        )
+    st.session_state["bb84_sweep"] = sweep_frame
+    st.session_state["bb84_sweep_settings"] = {
+        "signals": int(n_bits),
+        "repeats": int(sweep_repeats),
+        "bit_noise": float(bit_noise),
+        "phase_noise": float(phase_noise),
+        "seed": int(seed),
+    }
 
 result = st.session_state.get("bb84_result")
 if result is None:
@@ -211,4 +243,74 @@ if comparison:
     st.caption(
         "Each bar is one experiment; the Wilson intervals show finite-sample uncertainty. "
         "This is a model comparison, not a security proof."
+    )
+
+sweep_frame = st.session_state.get("bb84_sweep")
+if sweep_frame is not None:
+    settings = st.session_state.get("bb84_sweep_settings", {})
+    st.markdown("### Eve sensitivity analysis")
+    st.caption(
+        f'{settings.get("signals", "?")} signals per trial · '
+        f'{settings.get("repeats", "?")} independent trials per level · '
+        f'bit-flip {settings.get("bit_noise", 0):.0%} · '
+        f'phase-flip {settings.get("phase_noise", 0):.0%} · '
+        f'seed {settings.get("seed", "?")}'
+    )
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    eve_percent = sweep_frame["eve_probability"] * 100
+    mean_percent = sweep_frame["mean_qber"] * 100
+    lower_error = (sweep_frame["mean_qber"] - sweep_frame["ci95_low"]) * 100
+    upper_error = (sweep_frame["ci95_high"] - sweep_frame["mean_qber"]) * 100
+    ax.errorbar(
+        eve_percent, mean_percent, yerr=[lower_error, upper_error],
+        fmt="o-", capsize=4, linewidth=2,
+        label="Mean sampled QBER · 95% t interval",
+    )
+    ax.plot(
+        eve_percent, sweep_frame["mean_simulator_qber"] * 100,
+        "s:", linewidth=1.5,
+        label="Mean simulator-only full-sifted QBER",
+    )
+    if settings.get("bit_noise", 0) == 0 and settings.get("phase_noise", 0) == 0:
+        ax.plot(
+            eve_percent, eve_percent * 0.25, "--", alpha=.8,
+            label="Ideal-channel expectation · 25% × Eve rate",
+        )
+    ax.axhline(
+        11, color="#e879f9", linestyle="--", alpha=.7,
+        label="11% asymptotic reference (context only)",
+    )
+    ax.set(
+        xlabel="Eve interception probability (%)",
+        ylabel="QBER (%)",
+        title="Repeated BB84 scenario sweep",
+    )
+    ax.set_ylim(bottom=0)
+    ax.grid(alpha=.25)
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    st.pyplot(fig, use_container_width=True)
+    plt.close(fig)
+
+    report = sweep_frame.rename(columns={
+        "eve_probability": "Eve interception probability",
+        "mean_qber": "Mean sample QBER",
+        "qber_std": "QBER standard deviation",
+        "ci95_low": "Mean QBER 95% CI low",
+        "ci95_high": "Mean QBER 95% CI high",
+        "mean_simulator_qber": "Mean simulator-only QBER",
+        "repeats": "Independent trials",
+    }).copy()
+    st.dataframe(report, hide_index=True, use_container_width=True)
+    st.download_button(
+        "Download sensitivity sweep (CSV)",
+        report.to_csv(index=False),
+        "q-cryptonix-bb84-sensitivity-sweep.csv",
+        "text/csv",
+    )
+    st.caption(
+        "The intervals describe the mean sampled QBER across independent trials. "
+        "Sample QBER is protocol-facing; simulator-only QBER uses internal state "
+        "unavailable in real QKD. The 11% line is contextual, not a universal "
+        "acceptance rule or security proof."
     )
