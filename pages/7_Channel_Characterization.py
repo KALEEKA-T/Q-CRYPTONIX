@@ -27,7 +27,7 @@ with st.sidebar:
     axis = st.radio("Noise axis to vary", ["Bit-flip (Pauli X)", "Phase-flip (Pauli Z)"])
     fixed_noise = st.slider("Fixed other noise", 0.0, 0.20, 0.0, 0.01)
     seed = st.number_input("Research seed", 0, 999999, 2026)
-    run = st.button("▶ Characterize channel", type="primary", use_container_width=True)
+    run = st.button("▶ Characterize channel", type="primary", width="stretch")
 
 if run:
     with st.spinner("Running repeated Qiskit channel probes..."):
@@ -70,7 +70,7 @@ else:
     ax.grid(alpha=.25)
     ax.legend(fontsize=8)
     fig.tight_layout()
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width="stretch")
     plt.close(fig)
 
     report = frame.rename(columns={
@@ -84,7 +84,7 @@ else:
         "mean_simulator_qber": "Mean simulator-only QBER",
         "repeats": "Independent trials",
     })
-    st.dataframe(report, hide_index=True, use_container_width=True)
+    st.markdown(report.to_html(index=False, border=0, escape=True), unsafe_allow_html=True)
     st.download_button("Download channel data (CSV)", report.to_csv(index=False),
                        "q-cryptonix-channel-characterization.csv", "text/csv")
     st.caption(
