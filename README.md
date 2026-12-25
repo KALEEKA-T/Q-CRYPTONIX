@@ -9,10 +9,6 @@
 
 Explore thirteen interactive browser-based workspaces covering quantum cryptography concepts, simulation scenarios, security analysis and research experiments. The public demo is hosted on GitHub Pages for convenient access.
 
-**Full Python/Qiskit Application:** [Launch the Streamlit research platform](https://q-cryptonix-hdejlmrxu7wznst3pxugcp.streamlit.app/)
-
-Access the full Python-based application, powered by Qiskit and Qiskit Aer, with interactive quantum simulations, visual-input experiments, statistical analysis and research tools.
-
 ## Key Highlights
 
 - **BB84 Quantum Simulation:** Alice, Bob and Eve workflows, quantum-state preparation, basis selection and key sifting.
